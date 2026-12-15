@@ -1,0 +1,487 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bogotá 123 Analytics</title>
+
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+<style>
+* {box-sizing:border-box}
+body {
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#f1f5f9;
+    color:#183047;
+}
+header {
+    background:#102c43;
+    color:white;
+    padding:25px 5%;
+}
+header h1 {margin:0}
+header p {color:#c5dce8}
+main {
+    max-width:1600px;
+    margin:auto;
+    padding:20px;
+}
+.tabs {
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+}
+button {
+    border:0;
+    border-radius:7px;
+    padding:13px 22px;
+    cursor:pointer;
+    font-weight:bold;
+    background:#e2e8f0;
+    color:#183047;
+}
+button.active {
+    background:#167d91;
+    color:white;
+}
+.panel {display:none}
+.panel.active {display:block}
+.filters,.kpis {
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:15px;
+    margin-bottom:20px;
+}
+.filter,.kpi,.chart {
+    background:white;
+    padding:16px;
+    border-radius:10px;
+    border:1px solid #dce5ed;
+}
+label {
+    display:block;
+    font-size:12px;
+    font-weight:bold;
+    margin-bottom:8px;
+}
+select {
+    width:100%;
+    padding:10px;
+    border:1px solid #cbd5e1;
+    border-radius:6px;
+    background:white;
+}
+.kpi span {
+    font-size:12px;
+    color:#64748b;
+}
+.kpi h2 {
+    font-size:28px;
+    margin:10px 0 0;
+    color:#167d91;
+}
+.charts {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:15px;
+}
+.chart {min-width:0}
+.wide {grid-column:1/-1}
+iframe {
+    width:100%;
+    height:1150px;
+    border:0;
+    background:white;
+    border-radius:10px;
+}
+.note {
+    color:#64748b;
+    font-size:13px;
+    line-height:1.6;
+}
+footer {
+    background:#102c43;
+    color:white;
+    padding:25px 5%;
+    font-size:13px;
+    line-height:1.6;
+}
+footer a {color:#a5e2ec}
+@media(max-width:800px) {
+    .filters,.kpis {grid-template-columns:1fr 1fr}
+    .charts {grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>BOGOTÁ 123 ANALYTICS</h1>
+<p>Inteligencia operativa | Análisis temporal de emergencias</p>
+<p>Maestría en Analítica Aplicada · Universidad de La Sabana</p>
+</header>
+
+<main>
+
+<div class="tabs">
+<button id="btnGeneral" class="active"
+onclick="abrir('general')">
+Vista general
+</button>
+
+<button id="btnInteractiva"
+onclick="abrir('interactiva')">
+Exploración interactiva
+</button>
+</div>
+
+<section id="general" class="panel active">
+
+<p class="note">
+Análisis histórico de 234.357 registros.
+Noviembre de 2024 a septiembre de 2026.
+</p>
+
+<iframe
+title="Dashboard general"
+src="Dashboard_Emergencias123%20%281%29.html">
+</iframe>
+
+</section>
+
+<section id="interactiva" class="panel">
+
+<div class="filters">
+
+<div class="filter">
+<label>PERIODO INICIAL</label>
+<select id="inicio"></select>
+</div>
+
+<div class="filter">
+<label>PERIODO FINAL</label>
+<select id="fin"></select>
+</div>
+
+<div class="filter">
+<label>DIMENSIÓN DE ANÁLISIS</label>
+<select id="dimension">
+<option value="localidades">Localidades</option>
+<option value="incidentes">Tipos de incidente</option>
+<option value="franjas">Franjas horarias</option>
+</select>
+</div>
+
+<div class="filter">
+<label>CATEGORÍA</label>
+<select id="categoria"></select>
+</div>
+
+</div>
+
+<button onclick="restablecer()">
+Restablecer filtros
+</button>
+
+<p id="mensaje" class="note"></p>
+
+<div class="kpis">
+
+<div class="kpi">
+<span>REGISTROS PUBLICADOS</span>
+<h2 id="total">0</h2>
+</div>
+
+<div class="kpi">
+<span>MESES SELECCIONADOS</span>
+<h2 id="meses">0</h2>
+</div>
+
+<div class="kpi">
+<span>PROMEDIO MENSUAL</span>
+<h2 id="promedio">0</h2>
+</div>
+
+<div class="kpi">
+<span>CATEGORÍAS CON DATOS</span>
+<h2 id="categorias">0</h2>
+</div>
+
+</div>
+
+<div class="charts">
+<div id="mensual" class="chart wide"></div>
+<div id="ranking" class="chart"></div>
+<div id="participacion" class="chart"></div>
+<div id="comparativo" class="chart wide"></div>
+</div>
+
+<p class="note">
+Las dimensiones se consultan de manera independiente.
+Las frecuencias inferiores a cinco no se incluyen
+en esta vista pública. Las cifras pueden diferir
+ligeramente del dashboard general.
+Los cruces completos se conservan en el notebook académico.
+</p>
+
+</section>
+
+</main>
+
+<footer>
+Daniel Alfredo Rubio Pedraza · Dr. Excel & BI<br>
+Maestría en Analítica Aplicada — 2026<br>
+Fuente: Datos Abiertos Bogotá, Línea 123.<br>
+Proyecto académico independiente, no oficial.<br>
+<a href="https://github.com/drexcelcol-pixel/bogota-123-analytics">
+Repositorio del proyecto
+</a>
+</footer>
+
+<script>
+
+const datos = {"localidades": [{"periodo": "2024-11", "localidad": "ANTONIO NARIÑO", "registros": 154}, {"periodo": "2024-11", "localidad": "BARRIOS UNIDOS", "registros": 324}, {"periodo": "2024-11", "localidad": "BOSA", "registros": 840}, {"periodo": "2024-11", "localidad": "CHAPINERO", "registros": 397}, {"periodo": "2024-11", "localidad": "CIUDAD BOLIVAR", "registros": 772}, {"periodo": "2024-11", "localidad": "ENGATIVA", "registros": 1257}, {"periodo": "2024-11", "localidad": "FONTIBON", "registros": 466}, {"periodo": "2024-11", "localidad": "KENNEDY", "registros": 1307}, {"periodo": "2024-11", "localidad": "LA CANDELARIA", "registros": 76}, {"periodo": "2024-11", "localidad": "LOS MARTIRES", "registros": 443}, {"periodo": "2024-11", "localidad": "PUENTE ARANDA", "registros": 728}, {"periodo": "2024-11", "localidad": "RAFAEL URIBE URIBE", "registros": 486}, {"periodo": "2024-11", "localidad": "SAN CRISTOBAL", "registros": 513}, {"periodo": "2024-11", "localidad": "SANTA FE", "registros": 333}, {"periodo": "2024-11", "localidad": "SIN_DATO_VALIDADO", "registros": 110}, {"periodo": "2024-11", "localidad": "SUBA", "registros": 1213}, {"periodo": "2024-11", "localidad": "TEUSAQUILLO", "registros": 337}, {"periodo": "2024-11", "localidad": "TUNJUELITO", "registros": 331}, {"periodo": "2024-11", "localidad": "USAQUEN", "registros": 599}, {"periodo": "2024-11", "localidad": "USME", "registros": 424}, {"periodo": "2024-12", "localidad": "ANTONIO NARIÑO", "registros": 213}, {"periodo": "2024-12", "localidad": "BARRIOS UNIDOS", "registros": 366}, {"periodo": "2024-12", "localidad": "BOSA", "registros": 800}, {"periodo": "2024-12", "localidad": "CHAPINERO", "registros": 357}, {"periodo": "2024-12", "localidad": "CIUDAD BOLIVAR", "registros": 803}, {"periodo": "2024-12", "localidad": "ENGATIVA", "registros": 1338}, {"periodo": "2024-12", "localidad": "FONTIBON", "registros": 580}, {"periodo": "2024-12", "localidad": "FUERA DE BOGOTA", "registros": 23}, {"periodo": "2024-12", "localidad": "KENNEDY", "registros": 1532}, {"periodo": "2024-12", "localidad": "LA CANDELARIA", "registros": 88}, {"periodo": "2024-12", "localidad": "LOS MARTIRES", "registros": 471}, {"periodo": "2024-12", "localidad": "PUENTE ARANDA", "registros": 813}, {"periodo": "2024-12", "localidad": "RAFAEL URIBE URIBE", "registros": 520}, {"periodo": "2024-12", "localidad": "SAN CRISTOBAL", "registros": 631}, {"periodo": "2024-12", "localidad": "SANTA FE", "registros": 368}, {"periodo": "2024-12", "localidad": "SUBA", "registros": 1237}, {"periodo": "2024-12", "localidad": "TEUSAQUILLO", "registros": 354}, {"periodo": "2024-12", "localidad": "TUNJUELITO", "registros": 384}, {"periodo": "2024-12", "localidad": "USAQUEN", "registros": 574}, {"periodo": "2024-12", "localidad": "USME", "registros": 490}, {"periodo": "2025-01", "localidad": "ANTONIO NARIÑO", "registros": 192}, {"periodo": "2025-01", "localidad": "BARRIOS UNIDOS", "registros": 287}, {"periodo": "2025-01", "localidad": "BOSA", "registros": 734}, {"periodo": "2025-01", "localidad": "CHAPINERO", "registros": 304}, {"periodo": "2025-01", "localidad": "CIUDAD BOLIVAR", "registros": 760}, {"periodo": "2025-01", "localidad": "ENGATIVA", "registros": 1111}, {"periodo": "2025-01", "localidad": "FONTIBON", "registros": 528}, {"periodo": "2025-01", "localidad": "FUERA DE BOGOTA", "registros": 15}, {"periodo": "2025-01", "localidad": "KENNEDY", "registros": 1286}, {"periodo": "2025-01", "localidad": "LA CANDELARIA", "registros": 80}, {"periodo": "2025-01", "localidad": "LOS MARTIRES", "registros": 381}, {"periodo": "2025-01", "localidad": "PUENTE ARANDA", "registros": 635}, {"periodo": "2025-01", "localidad": "RAFAEL URIBE URIBE", "registros": 479}, {"periodo": "2025-01", "localidad": "SAN CRISTOBAL", "registros": 525}, {"periodo": "2025-01", "localidad": "SANTA FE", "registros": 300}, {"periodo": "2025-01", "localidad": "SUBA", "registros": 1138}, {"periodo": "2025-01", "localidad": "TEUSAQUILLO", "registros": 278}, {"periodo": "2025-01", "localidad": "TUNJUELITO", "registros": 273}, {"periodo": "2025-01", "localidad": "USAQUEN", "registros": 519}, {"periodo": "2025-01", "localidad": "USME", "registros": 417}, {"periodo": "2025-02", "localidad": "ANTONIO NARIÑO", "registros": 225}, {"periodo": "2025-02", "localidad": "BARRIOS UNIDOS", "registros": 331}, {"periodo": "2025-02", "localidad": "BOSA", "registros": 783}, {"periodo": "2025-02", "localidad": "CHAPINERO", "registros": 346}, {"periodo": "2025-02", "localidad": "CIUDAD BOLIVAR", "registros": 757}, {"periodo": "2025-02", "localidad": "ENGATIVA", "registros": 1072}, {"periodo": "2025-02", "localidad": "FONTIBON", "registros": 528}, {"periodo": "2025-02", "localidad": "KENNEDY", "registros": 1281}, {"periodo": "2025-02", "localidad": "LA CANDELARIA", "registros": 97}, {"periodo": "2025-02", "localidad": "LOS MARTIRES", "registros": 397}, {"periodo": "2025-02", "localidad": "PUENTE ARANDA", "registros": 742}, {"periodo": "2025-02", "localidad": "RAFAEL URIBE URIBE", "registros": 540}, {"periodo": "2025-02", "localidad": "SAN CRISTOBAL", "registros": 534}, {"periodo": "2025-02", "localidad": "SANTA FE", "registros": 355}, {"periodo": "2025-02", "localidad": "SUBA", "registros": 1004}, {"periodo": "2025-02", "localidad": "TEUSAQUILLO", "registros": 340}, {"periodo": "2025-02", "localidad": "TUNJUELITO", "registros": 318}, {"periodo": "2025-02", "localidad": "USAQUEN", "registros": 430}, {"periodo": "2025-02", "localidad": "USME", "registros": 417}, {"periodo": "2025-03", "localidad": "ANTONIO NARIÑO", "registros": 264}, {"periodo": "2025-03", "localidad": "BARRIOS UNIDOS", "registros": 326}, {"periodo": "2025-03", "localidad": "BOSA", "registros": 936}, {"periodo": "2025-03", "localidad": "CHAPINERO", "registros": 348}, {"periodo": "2025-03", "localidad": "CIUDAD BOLIVAR", "registros": 853}, {"periodo": "2025-03", "localidad": "ENGATIVA", "registros": 1273}, {"periodo": "2025-03", "localidad": "FONTIBON", "registros": 553}, {"periodo": "2025-03", "localidad": "KENNEDY", "registros": 1539}, {"periodo": "2025-03", "localidad": "LA CANDELARIA", "registros": 91}, {"periodo": "2025-03", "localidad": "LOS MARTIRES", "registros": 428}, {"periodo": "2025-03", "localidad": "PUENTE ARANDA", "registros": 784}, {"periodo": "2025-03", "localidad": "RAFAEL URIBE URIBE", "registros": 559}, {"periodo": "2025-03", "localidad": "SAN CRISTOBAL", "registros": 629}, {"periodo": "2025-03", "localidad": "SANTA FE", "registros": 334}, {"periodo": "2025-03", "localidad": "SUBA", "registros": 1130}, {"periodo": "2025-03", "localidad": "TEUSAQUILLO", "registros": 299}, {"periodo": "2025-03", "localidad": "TUNJUELITO", "registros": 333}, {"periodo": "2025-03", "localidad": "USAQUEN", "registros": 495}, {"periodo": "2025-03", "localidad": "USME", "registros": 449}, {"periodo": "2025-04", "localidad": "ANTONIO NARIÑO", "registros": 212}, {"periodo": "2025-04", "localidad": "BARRIOS UNIDOS", "registros": 304}, {"periodo": "2025-04", "localidad": "BOSA", "registros": 824}, {"periodo": "2025-04", "localidad": "CHAPINERO", "registros": 250}, {"periodo": "2025-04", "localidad": "CIUDAD BOLIVAR", "registros": 755}, {"periodo": "2025-04", "localidad": "ENGATIVA", "registros": 1074}, {"periodo": "2025-04", "localidad": "FONTIBON", "registros": 546}, {"periodo": "2025-04", "localidad": "KENNEDY", "registros": 1446}, {"periodo": "2025-04", "localidad": "LA CANDELARIA", "registros": 111}, {"periodo": "2025-04", "localidad": "LOS MARTIRES", "registros": 387}, {"periodo": "2025-04", "localidad": "PUENTE ARANDA", "registros": 729}, {"periodo": "2025-04", "localidad": "RAFAEL URIBE URIBE", "registros": 525}, {"periodo": "2025-04", "localidad": "SAN CRISTOBAL", "registros": 561}, {"periodo": "2025-04", "localidad": "SANTA FE", "registros": 397}, {"periodo": "2025-04", "localidad": "SUBA", "registros": 974}, {"periodo": "2025-04", "localidad": "TEUSAQUILLO", "registros": 332}, {"periodo": "2025-04", "localidad": "TUNJUELITO", "registros": 341}, {"periodo": "2025-04", "localidad": "USAQUEN", "registros": 483}, {"periodo": "2025-04", "localidad": "USME", "registros": 457}, {"periodo": "2025-05", "localidad": "ANTONIO NARIÑO", "registros": 205}, {"periodo": "2025-05", "localidad": "BARRIOS UNIDOS", "registros": 269}, {"periodo": "2025-05", "localidad": "BOSA", "registros": 786}, {"periodo": "2025-05", "localidad": "CHAPINERO", "registros": 310}, {"periodo": "2025-05", "localidad": "CIUDAD BOLIVAR", "registros": 785}, {"periodo": "2025-05", "localidad": "ENGATIVA", "registros": 1051}, {"periodo": "2025-05", "localidad": "FONTIBON", "registros": 572}, {"periodo": "2025-05", "localidad": "FUERA DE BOGOTA", "registros": 7}, {"periodo": "2025-05", "localidad": "KENNEDY", "registros": 1429}, {"periodo": "2025-05", "localidad": "LA CANDELARIA", "registros": 131}, {"periodo": "2025-05", "localidad": "LOS MARTIRES", "registros": 408}, {"periodo": "2025-05", "localidad": "PUENTE ARANDA", "registros": 707}, {"periodo": "2025-05", "localidad": "RAFAEL URIBE URIBE", "registros": 537}, {"periodo": "2025-05", "localidad": "SAN CRISTOBAL", "registros": 544}, {"periodo": "2025-05", "localidad": "SANTA FE", "registros": 363}, {"periodo": "2025-05", "localidad": "SIN_DATO_VALIDADO", "registros": 60}, {"periodo": "2025-05", "localidad": "SUBA", "registros": 1022}, {"periodo": "2025-05", "localidad": "TEUSAQUILLO", "registros": 325}, {"periodo": "2025-05", "localidad": "TUNJUELITO", "registros": 364}, {"periodo": "2025-05", "localidad": "USAQUEN", "registros": 419}, {"periodo": "2025-05", "localidad": "USME", "registros": 409}, {"periodo": "2025-06", "localidad": "ANTONIO NARIÑO", "registros": 184}, {"periodo": "2025-06", "localidad": "BARRIOS UNIDOS", "registros": 268}, {"periodo": "2025-06", "localidad": "BOSA", "registros": 718}, {"periodo": "2025-06", "localidad": "CHAPINERO", "registros": 253}, {"periodo": "2025-06", "localidad": "CIUDAD BOLIVAR", "registros": 716}, {"periodo": "2025-06", "localidad": "ENGATIVA", "registros": 1048}, {"periodo": "2025-06", "localidad": "FONTIBON", "registros": 469}, {"periodo": "2025-06", "localidad": "FUERA DE BOGOTA", "registros": 5}, {"periodo": "2025-06", "localidad": "KENNEDY", "registros": 1351}, {"periodo": "2025-06", "localidad": "LA CANDELARIA", "registros": 87}, {"periodo": "2025-06", "localidad": "LOS MARTIRES", "registros": 310}, {"periodo": "2025-06", "localidad": "PUENTE ARANDA", "registros": 651}, {"periodo": "2025-06", "localidad": "RAFAEL URIBE URIBE", "registros": 440}, {"periodo": "2025-06", "localidad": "SAN CRISTOBAL", "registros": 506}, {"periodo": "2025-06", "localidad": "SANTA FE", "registros": 316}, {"periodo": "2025-06", "localidad": "SIN_DATO_VALIDADO", "registros": 58}, {"periodo": "2025-06", "localidad": "SUBA", "registros": 982}, {"periodo": "2025-06", "localidad": "TEUSAQUILLO", "registros": 592}, {"periodo": "2025-06", "localidad": "USAQUEN", "registros": 423}, {"periodo": "2025-06", "localidad": "USME", "registros": 389}, {"periodo": "2025-07", "localidad": "ANTONIO NARIÑO", "registros": 207}, {"periodo": "2025-07", "localidad": "BARRIOS UNIDOS", "registros": 300}, {"periodo": "2025-07", "localidad": "BOSA", "registros": 794}, {"periodo": "2025-07", "localidad": "CHAPINERO", "registros": 296}, {"periodo": "2025-07", "localidad": "CIUDAD BOLIVAR", "registros": 689}, {"periodo": "2025-07", "localidad": "ENGATIVA", "registros": 1022}, {"periodo": "2025-07", "localidad": "FONTIBON", "registros": 521}, {"periodo": "2025-07", "localidad": "KENNEDY", "registros": 1272}, {"periodo": "2025-07", "localidad": "LA CANDELARIA", "registros": 53}, {"periodo": "2025-07", "localidad": "LOS MARTIRES", "registros": 342}, {"periodo": "2025-07", "localidad": "PUENTE ARANDA", "registros": 682}, {"periodo": "2025-07", "localidad": "RAFAEL URIBE URIBE", "registros": 482}, {"periodo": "2025-07", "localidad": "SAN CRISTOBAL", "registros": 492}, {"periodo": "2025-07", "localidad": "SANTA FE", "registros": 338}, {"periodo": "2025-07", "localidad": "SIN_DATO_VALIDADO", "registros": 75}, {"periodo": "2025-07", "localidad": "SUBA", "registros": 927}, {"periodo": "2025-07", "localidad": "TEUSAQUILLO", "registros": 308}, {"periodo": "2025-07", "localidad": "TUNJUELITO", "registros": 265}, {"periodo": "2025-07", "localidad": "USAQUEN", "registros": 400}, {"periodo": "2025-07", "localidad": "USME", "registros": 401}, {"periodo": "2025-08", "localidad": "ANTONIO NARIÑO", "registros": 219}, {"periodo": "2025-08", "localidad": "BARRIOS UNIDOS", "registros": 307}, {"periodo": "2025-08", "localidad": "BOSA", "registros": 787}, {"periodo": "2025-08", "localidad": "CHAPINERO", "registros": 251}, {"periodo": "2025-08", "localidad": "CIUDAD BOLIVAR", "registros": 731}, {"periodo": "2025-08", "localidad": "ENGATIVA", "registros": 1085}, {"periodo": "2025-08", "localidad": "FONTIBON", "registros": 538}, {"periodo": "2025-08", "localidad": "KENNEDY", "registros": 1413}, {"periodo": "2025-08", "localidad": "LA CANDELARIA", "registros": 89}, {"periodo": "2025-08", "localidad": "LOS MARTIRES", "registros": 370}, {"periodo": "2025-08", "localidad": "PUENTE ARANDA", "registros": 729}, {"periodo": "2025-08", "localidad": "RAFAEL URIBE URIBE", "registros": 488}, {"periodo": "2025-08", "localidad": "SAN CRISTOBAL", "registros": 578}, {"periodo": "2025-08", "localidad": "SANTA FE", "registros": 427}, {"periodo": "2025-08", "localidad": "SIN_DATO_VALIDADO", "registros": 14}, {"periodo": "2025-08", "localidad": "SUBA", "registros": 1079}, {"periodo": "2025-08", "localidad": "TEUSAQUILLO", "registros": 293}, {"periodo": "2025-08", "localidad": "TUNJUELITO", "registros": 308}, {"periodo": "2025-08", "localidad": "USAQUEN", "registros": 461}, {"periodo": "2025-08", "localidad": "USME", "registros": 427}, {"periodo": "2025-09", "localidad": "ANTONIO NARIÑO", "registros": 216}, {"periodo": "2025-09", "localidad": "BARRIOS UNIDOS", "registros": 330}, {"periodo": "2025-09", "localidad": "BOSA", "registros": 899}, {"periodo": "2025-09", "localidad": "CHAPINERO", "registros": 309}, {"periodo": "2025-09", "localidad": "CIUDAD BOLIVAR", "registros": 941}, {"periodo": "2025-09", "localidad": "ENGATIVA", "registros": 1212}, {"periodo": "2025-09", "localidad": "FONTIBON", "registros": 561}, {"periodo": "2025-09", "localidad": "FUERA DE BOGOTA", "registros": 5}, {"periodo": "2025-09", "localidad": "KENNEDY", "registros": 1478}, {"periodo": "2025-09", "localidad": "LA CANDELARIA", "registros": 67}, {"periodo": "2025-09", "localidad": "LOS MARTIRES", "registros": 420}, {"periodo": "2025-09", "localidad": "PUENTE ARANDA", "registros": 653}, {"periodo": "2025-09", "localidad": "RAFAEL URIBE URIBE", "registros": 572}, {"periodo": "2025-09", "localidad": "SAN CRISTOBAL", "registros": 612}, {"periodo": "2025-09", "localidad": "SANTA FE", "registros": 381}, {"periodo": "2025-09", "localidad": "SIN_DATO_VALIDADO", "registros": 62}, {"periodo": "2025-09", "localidad": "SUBA", "registros": 1113}, {"periodo": "2025-09", "localidad": "TEUSAQUILLO", "registros": 351}, {"periodo": "2025-09", "localidad": "TUNJUELITO", "registros": 315}, {"periodo": "2025-09", "localidad": "USAQUEN", "registros": 477}, {"periodo": "2025-09", "localidad": "USME", "registros": 465}, {"periodo": "2025-10", "localidad": "ANTONIO NARIÑO", "registros": 206}, {"periodo": "2025-10", "localidad": "BARRIOS UNIDOS", "registros": 328}, {"periodo": "2025-10", "localidad": "BOSA", "registros": 874}, {"periodo": "2025-10", "localidad": "CHAPINERO", "registros": 311}, {"periodo": "2025-10", "localidad": "CIUDAD BOLIVAR", "registros": 776}, {"periodo": "2025-10", "localidad": "ENGATIVA", "registros": 1075}, {"periodo": "2025-10", "localidad": "FONTIBON", "registros": 602}, {"periodo": "2025-10", "localidad": "FUERA DE BOGOTA", "registros": 7}, {"periodo": "2025-10", "localidad": "KENNEDY", "registros": 1506}, {"periodo": "2025-10", "localidad": "LA CANDELARIA", "registros": 110}, {"periodo": "2025-10", "localidad": "LOS MARTIRES", "registros": 369}, {"periodo": "2025-10", "localidad": "PUENTE ARANDA", "registros": 724}, {"periodo": "2025-10", "localidad": "RAFAEL URIBE URIBE", "registros": 568}, {"periodo": "2025-10", "localidad": "SAN CRISTOBAL", "registros": 523}, {"periodo": "2025-10", "localidad": "SANTA FE", "registros": 361}, {"periodo": "2025-10", "localidad": "SIN_DATO_VALIDADO", "registros": 36}, {"periodo": "2025-10", "localidad": "SUBA", "registros": 1034}, {"periodo": "2025-10", "localidad": "TEUSAQUILLO", "registros": 358}, {"periodo": "2025-10", "localidad": "TUNJUELITO", "registros": 308}, {"periodo": "2025-10", "localidad": "USAQUEN", "registros": 462}, {"periodo": "2025-10", "localidad": "USME", "registros": 468}, {"periodo": "2025-11", "localidad": "ANTONIO NARIÑO", "registros": 209}, {"periodo": "2025-11", "localidad": "BARRIOS UNIDOS", "registros": 258}, {"periodo": "2025-11", "localidad": "BOSA", "registros": 876}, {"periodo": "2025-11", "localidad": "CHAPINERO", "registros": 276}, {"periodo": "2025-11", "localidad": "CIUDAD BOLIVAR", "registros": 837}, {"periodo": "2025-11", "localidad": "ENGATIVA", "registros": 1128}, {"periodo": "2025-11", "localidad": "FONTIBON", "registros": 580}, {"periodo": "2025-11", "localidad": "KENNEDY", "registros": 1638}, {"periodo": "2025-11", "localidad": "LA CANDELARIA", "registros": 67}, {"periodo": "2025-11", "localidad": "LOS MARTIRES", "registros": 373}, {"periodo": "2025-11", "localidad": "PUENTE ARANDA", "registros": 702}, {"periodo": "2025-11", "localidad": "RAFAEL URIBE URIBE", "registros": 481}, {"periodo": "2025-11", "localidad": "SAN CRISTOBAL", "registros": 522}, {"periodo": "2025-11", "localidad": "SANTA FE", "registros": 333}, {"periodo": "2025-11", "localidad": "SIN_DATO_VALIDADO", "registros": 13}, {"periodo": "2025-11", "localidad": "SUBA", "registros": 1107}, {"periodo": "2025-11", "localidad": "TEUSAQUILLO", "registros": 350}, {"periodo": "2025-11", "localidad": "TUNJUELITO", "registros": 338}, {"periodo": "2025-11", "localidad": "USAQUEN", "registros": 449}, {"periodo": "2025-11", "localidad": "USME", "registros": 408}, {"periodo": "2025-12", "localidad": "ANTONIO NARIÑO", "registros": 179}, {"periodo": "2025-12", "localidad": "BARRIOS UNIDOS", "registros": 268}, {"periodo": "2025-12", "localidad": "BOSA", "registros": 792}, {"periodo": "2025-12", "localidad": "CHAPINERO", "registros": 256}, {"periodo": "2025-12", "localidad": "CIUDAD BOLIVAR", "registros": 748}, {"periodo": "2025-12", "localidad": "ENGATIVA", "registros": 985}, {"periodo": "2025-12", "localidad": "FONTIBON", "registros": 497}, {"periodo": "2025-12", "localidad": "KENNEDY", "registros": 1651}, {"periodo": "2025-12", "localidad": "LA CANDELARIA", "registros": 80}, {"periodo": "2025-12", "localidad": "LOS MARTIRES", "registros": 373}, {"periodo": "2025-12", "localidad": "PUENTE ARANDA", "registros": 715}, {"periodo": "2025-12", "localidad": "RAFAEL URIBE URIBE", "registros": 464}, {"periodo": "2025-12", "localidad": "SAN CRISTOBAL", "registros": 538}, {"periodo": "2025-12", "localidad": "SANTA FE", "registros": 321}, {"periodo": "2025-12", "localidad": "SIN_DATO_VALIDADO", "registros": 65}, {"periodo": "2025-12", "localidad": "SUBA", "registros": 1004}, {"periodo": "2025-12", "localidad": "TEUSAQUILLO", "registros": 314}, {"periodo": "2025-12", "localidad": "TUNJUELITO", "registros": 336}, {"periodo": "2025-12", "localidad": "USAQUEN", "registros": 462}, {"periodo": "2025-12", "localidad": "USME", "registros": 351}, {"periodo": "2026-01", "localidad": "ANTONIO NARIÑO", "registros": 188}, {"periodo": "2026-01", "localidad": "BARRIOS UNIDOS", "registros": 214}, {"periodo": "2026-01", "localidad": "BOSA", "registros": 844}, {"periodo": "2026-01", "localidad": "CHAPINERO", "registros": 226}, {"periodo": "2026-01", "localidad": "CIUDAD BOLIVAR", "registros": 718}, {"periodo": "2026-01", "localidad": "ENGATIVA", "registros": 906}, {"periodo": "2026-01", "localidad": "FONTIBON", "registros": 500}, {"periodo": "2026-01", "localidad": "KENNEDY", "registros": 1357}, {"periodo": "2026-01", "localidad": "LA CANDELARIA", "registros": 61}, {"periodo": "2026-01", "localidad": "LOS MARTIRES", "registros": 306}, {"periodo": "2026-01", "localidad": "PUENTE ARANDA", "registros": 592}, {"periodo": "2026-01", "localidad": "RAFAEL URIBE URIBE", "registros": 454}, {"periodo": "2026-01", "localidad": "SAN CRISTOBAL", "registros": 521}, {"periodo": "2026-01", "localidad": "SANTA FE", "registros": 274}, {"periodo": "2026-01", "localidad": "SIN_DATO_VALIDADO", "registros": 23}, {"periodo": "2026-01", "localidad": "SUBA", "registros": 967}, {"periodo": "2026-01", "localidad": "TEUSAQUILLO", "registros": 257}, {"periodo": "2026-01", "localidad": "TUNJUELITO", "registros": 244}, {"periodo": "2026-01", "localidad": "USAQUEN", "registros": 407}, {"periodo": "2026-01", "localidad": "USME", "registros": 392}, {"periodo": "2026-02", "localidad": "ANTONIO NARIÑO", "registros": 165}, {"periodo": "2026-02", "localidad": "BARRIOS UNIDOS", "registros": 221}, {"periodo": "2026-02", "localidad": "BOSA", "registros": 704}, {"periodo": "2026-02", "localidad": "CHAPINERO", "registros": 207}, {"periodo": "2026-02", "localidad": "CIUDAD BOLIVAR", "registros": 638}, {"periodo": "2026-02", "localidad": "ENGATIVA", "registros": 951}, {"periodo": "2026-02", "localidad": "FONTIBON", "registros": 388}, {"periodo": "2026-02", "localidad": "KENNEDY", "registros": 1348}, {"periodo": "2026-02", "localidad": "LA CANDELARIA", "registros": 71}, {"periodo": "2026-02", "localidad": "LOS MARTIRES", "registros": 342}, {"periodo": "2026-02", "localidad": "PUENTE ARANDA", "registros": 626}, {"periodo": "2026-02", "localidad": "RAFAEL URIBE URIBE", "registros": 420}, {"periodo": "2026-02", "localidad": "SAN CRISTOBAL", "registros": 427}, {"periodo": "2026-02", "localidad": "SANTA FE", "registros": 294}, {"periodo": "2026-02", "localidad": "SUBA", "registros": 893}, {"periodo": "2026-02", "localidad": "TEUSAQUILLO", "registros": 306}, {"periodo": "2026-02", "localidad": "TUNJUELITO", "registros": 249}, {"periodo": "2026-02", "localidad": "USAQUEN", "registros": 385}, {"periodo": "2026-02", "localidad": "USME", "registros": 327}, {"periodo": "2026-03", "localidad": "ANTONIO NARIÑO", "registros": 232}, {"periodo": "2026-03", "localidad": "BARRIOS UNIDOS", "registros": 264}, {"periodo": "2026-03", "localidad": "BOSA", "registros": 803}, {"periodo": "2026-03", "localidad": "CHAPINERO", "registros": 244}, {"periodo": "2026-03", "localidad": "CIUDAD BOLIVAR", "registros": 716}, {"periodo": "2026-03", "localidad": "ENGATIVA", "registros": 1000}, {"periodo": "2026-03", "localidad": "FONTIBON", "registros": 464}, {"periodo": "2026-03", "localidad": "KENNEDY", "registros": 1530}, {"periodo": "2026-03", "localidad": "LA CANDELARIA", "registros": 52}, {"periodo": "2026-03", "localidad": "LOS MARTIRES", "registros": 380}, {"periodo": "2026-03", "localidad": "PUENTE ARANDA", "registros": 555}, {"periodo": "2026-03", "localidad": "RAFAEL URIBE URIBE", "registros": 491}, {"periodo": "2026-03", "localidad": "SAN CRISTOBAL", "registros": 522}, {"periodo": "2026-03", "localidad": "SANTA FE", "registros": 262}, {"periodo": "2026-03", "localidad": "SIN_DATO_VALIDADO", "registros": 26}, {"periodo": "2026-03", "localidad": "SUBA", "registros": 997}, {"periodo": "2026-03", "localidad": "TEUSAQUILLO", "registros": 290}, {"periodo": "2026-03", "localidad": "TUNJUELITO", "registros": 271}, {"periodo": "2026-03", "localidad": "USAQUEN", "registros": 377}, {"periodo": "2026-03", "localidad": "USME", "registros": 382}, {"periodo": "2026-04", "localidad": "ANTONIO NARIÑO", "registros": 168}, {"periodo": "2026-04", "localidad": "BARRIOS UNIDOS", "registros": 270}, {"periodo": "2026-04", "localidad": "BOSA", "registros": 707}, {"periodo": "2026-04", "localidad": "CHAPINERO", "registros": 256}, {"periodo": "2026-04", "localidad": "CIUDAD BOLIVAR", "registros": 675}, {"periodo": "2026-04", "localidad": "ENGATIVA", "registros": 913}, {"periodo": "2026-04", "localidad": "FONTIBON", "registros": 422}, {"periodo": "2026-04", "localidad": "FUERA DE BOGOTA", "registros": 8}, {"periodo": "2026-04", "localidad": "KENNEDY", "registros": 1408}, {"periodo": "2026-04", "localidad": "LA CANDELARIA", "registros": 109}, {"periodo": "2026-04", "localidad": "LOS MARTIRES", "registros": 351}, {"periodo": "2026-04", "localidad": "PUENTE ARANDA", "registros": 547}, {"periodo": "2026-04", "localidad": "RAFAEL URIBE URIBE", "registros": 466}, {"periodo": "2026-04", "localidad": "SAN CRISTOBAL", "registros": 494}, {"periodo": "2026-04", "localidad": "SANTA FE", "registros": 280}, {"periodo": "2026-04", "localidad": "SUBA", "registros": 958}, {"periodo": "2026-04", "localidad": "TEUSAQUILLO", "registros": 268}, {"periodo": "2026-04", "localidad": "TUNJUELITO", "registros": 252}, {"periodo": "2026-04", "localidad": "USAQUEN", "registros": 404}, {"periodo": "2026-04", "localidad": "USME", "registros": 350}, {"periodo": "2026-05", "localidad": "ANTONIO NARIÑO", "registros": 145}, {"periodo": "2026-05", "localidad": "BARRIOS UNIDOS", "registros": 273}, {"periodo": "2026-05", "localidad": "BOSA", "registros": 706}, {"periodo": "2026-05", "localidad": "CHAPINERO", "registros": 260}, {"periodo": "2026-05", "localidad": "CIUDAD BOLIVAR", "registros": 640}, {"periodo": "2026-05", "localidad": "ENGATIVA", "registros": 941}, {"periodo": "2026-05", "localidad": "FONTIBON", "registros": 392}, {"periodo": "2026-05", "localidad": "KENNEDY", "registros": 1418}, {"periodo": "2026-05", "localidad": "LA CANDELARIA", "registros": 80}, {"periodo": "2026-05", "localidad": "LOS MARTIRES", "registros": 365}, {"periodo": "2026-05", "localidad": "PUENTE ARANDA", "registros": 548}, {"periodo": "2026-05", "localidad": "RAFAEL URIBE URIBE", "registros": 455}, {"periodo": "2026-05", "localidad": "SAN CRISTOBAL", "registros": 491}, {"periodo": "2026-05", "localidad": "SANTA FE", "registros": 283}, {"periodo": "2026-05", "localidad": "SUBA", "registros": 928}, {"periodo": "2026-05", "localidad": "TEUSAQUILLO", "registros": 269}, {"periodo": "2026-05", "localidad": "TUNJUELITO", "registros": 297}, {"periodo": "2026-05", "localidad": "USAQUEN", "registros": 404}, {"periodo": "2026-05", "localidad": "USME", "registros": 384}, {"periodo": "2026-06", "localidad": "ANTONIO NARIÑO", "registros": 153}, {"periodo": "2026-06", "localidad": "BARRIOS UNIDOS", "registros": 277}, {"periodo": "2026-06", "localidad": "BOSA", "registros": 713}, {"periodo": "2026-06", "localidad": "CHAPINERO", "registros": 209}, {"periodo": "2026-06", "localidad": "CIUDAD BOLIVAR", "registros": 638}, {"periodo": "2026-06", "localidad": "ENGATIVA", "registros": 923}, {"periodo": "2026-06", "localidad": "FONTIBON", "registros": 507}, {"periodo": "2026-06", "localidad": "KENNEDY", "registros": 1378}, {"periodo": "2026-06", "localidad": "LA CANDELARIA", "registros": 77}, {"periodo": "2026-06", "localidad": "LOS MARTIRES", "registros": 313}, {"periodo": "2026-06", "localidad": "PUENTE ARANDA", "registros": 543}, {"periodo": "2026-06", "localidad": "RAFAEL URIBE URIBE", "registros": 481}, {"periodo": "2026-06", "localidad": "SAN CRISTOBAL", "registros": 431}, {"periodo": "2026-06", "localidad": "SANTA FE", "registros": 319}, {"periodo": "2026-06", "localidad": "SUBA", "registros": 933}, {"periodo": "2026-06", "localidad": "TEUSAQUILLO", "registros": 288}, {"periodo": "2026-06", "localidad": "TUNJUELITO", "registros": 281}, {"periodo": "2026-06", "localidad": "USAQUEN", "registros": 372}, {"periodo": "2026-06", "localidad": "USME", "registros": 375}, {"periodo": "2026-07", "localidad": "ANTONIO NARIÑO", "registros": 130}, {"periodo": "2026-07", "localidad": "BARRIOS UNIDOS", "registros": 235}, {"periodo": "2026-07", "localidad": "BOSA", "registros": 751}, {"periodo": "2026-07", "localidad": "CHAPINERO", "registros": 216}, {"periodo": "2026-07", "localidad": "CIUDAD BOLIVAR", "registros": 642}, {"periodo": "2026-07", "localidad": "ENGATIVA", "registros": 928}, {"periodo": "2026-07", "localidad": "FONTIBON", "registros": 408}, {"periodo": "2026-07", "localidad": "KENNEDY", "registros": 1387}, {"periodo": "2026-07", "localidad": "LA CANDELARIA", "registros": 57}, {"periodo": "2026-07", "localidad": "LOS MARTIRES", "registros": 322}, {"periodo": "2026-07", "localidad": "PUENTE ARANDA", "registros": 593}, {"periodo": "2026-07", "localidad": "RAFAEL URIBE URIBE", "registros": 483}, {"periodo": "2026-07", "localidad": "SAN CRISTOBAL", "registros": 450}, {"periodo": "2026-07", "localidad": "SANTA FE", "registros": 226}, {"periodo": "2026-07", "localidad": "SUBA", "registros": 982}, {"periodo": "2026-07", "localidad": "TEUSAQUILLO", "registros": 246}, {"periodo": "2026-07", "localidad": "TUNJUELITO", "registros": 233}, {"periodo": "2026-07", "localidad": "USAQUEN", "registros": 349}, {"periodo": "2026-07", "localidad": "USME", "registros": 329}, {"periodo": "2026-08", "localidad": "ANTONIO NARIÑO", "registros": 122}, {"periodo": "2026-08", "localidad": "BARRIOS UNIDOS", "registros": 235}, {"periodo": "2026-08", "localidad": "BOSA", "registros": 739}, {"periodo": "2026-08", "localidad": "CHAPINERO", "registros": 218}, {"periodo": "2026-08", "localidad": "CIUDAD BOLIVAR", "registros": 633}, {"periodo": "2026-08", "localidad": "ENGATIVA", "registros": 952}, {"periodo": "2026-08", "localidad": "FONTIBON", "registros": 397}, {"periodo": "2026-08", "localidad": "KENNEDY", "registros": 1633}, {"periodo": "2026-08", "localidad": "LA CANDELARIA", "registros": 70}, {"periodo": "2026-08", "localidad": "LOS MARTIRES", "registros": 314}, {"periodo": "2026-08", "localidad": "PUENTE ARANDA", "registros": 642}, {"periodo": "2026-08", "localidad": "RAFAEL URIBE URIBE", "registros": 420}, {"periodo": "2026-08", "localidad": "SAN CRISTOBAL", "registros": 462}, {"periodo": "2026-08", "localidad": "SANTA FE", "registros": 241}, {"periodo": "2026-08", "localidad": "SUBA", "registros": 882}, {"periodo": "2026-08", "localidad": "TEUSAQUILLO", "registros": 256}, {"periodo": "2026-08", "localidad": "TUNJUELITO", "registros": 275}, {"periodo": "2026-08", "localidad": "USAQUEN", "registros": 371}, {"periodo": "2026-08", "localidad": "USME", "registros": 341}, {"periodo": "2026-09", "localidad": "ANTONIO NARIÑO", "registros": 135}, {"periodo": "2026-09", "localidad": "BARRIOS UNIDOS", "registros": 242}, {"periodo": "2026-09", "localidad": "BOSA", "registros": 761}, {"periodo": "2026-09", "localidad": "CHAPINERO", "registros": 225}, {"periodo": "2026-09", "localidad": "CIUDAD BOLIVAR", "registros": 718}, {"periodo": "2026-09", "localidad": "ENGATIVA", "registros": 965}, {"periodo": "2026-09", "localidad": "FONTIBON", "registros": 443}, {"periodo": "2026-09", "localidad": "KENNEDY", "registros": 1557}, {"periodo": "2026-09", "localidad": "LA CANDELARIA", "registros": 64}, {"periodo": "2026-09", "localidad": "LOS MARTIRES", "registros": 292}, {"periodo": "2026-09", "localidad": "PUENTE ARANDA", "registros": 616}, {"periodo": "2026-09", "localidad": "RAFAEL URIBE URIBE", "registros": 434}, {"periodo": "2026-09", "localidad": "SAN CRISTOBAL", "registros": 429}, {"periodo": "2026-09", "localidad": "SANTA FE", "registros": 215}, {"periodo": "2026-09", "localidad": "SUBA", "registros": 846}, {"periodo": "2026-09", "localidad": "TEUSAQUILLO", "registros": 266}, {"periodo": "2026-09", "localidad": "TUNJUELITO", "registros": 269}, {"periodo": "2026-09", "localidad": "USAQUEN", "registros": 383}, {"periodo": "2026-09", "localidad": "USME", "registros": 400}], "incidentes": [{"periodo": "2024-11", "tipo": "ACCIDENTE CEREBRO VASCULAR", "registros": 339}, {"periodo": "2024-11", "tipo": "ACOMPAÑAMIENTO A EVENTO", "registros": 257}, {"periodo": "2024-11", "tipo": "AMENAZA DE SUICIDIO", "registros": 201}, {"periodo": "2024-11", "tipo": "CAIDA DE ALTURA", "registros": 273}, {"periodo": "2024-11", "tipo": "CONVULSION", "registros": 1019}, {"periodo": "2024-11", "tipo": "DOLOR TORACICO", "registros": 522}, {"periodo": "2024-11", "tipo": "ENFERMO", "registros": 925}, {"periodo": "2024-11", "tipo": "EVENTO RESPIRATORIO", "registros": 1107}, {"periodo": "2024-11", "tipo": "HERIDOS ACCIDENTALES", "registros": 2640}, {"periodo": "2024-11", "tipo": "INCONSCIENTE O PARO CARDIORRESPIRATORIO", "registros": 1392}, {"periodo": "2024-11", "tipo": "INTENTO DE SUICIDIO", "registros": 581}, {"periodo": "2024-11", "tipo": "INTOXICACION", "registros": 201}, {"periodo": "2024-11", "tipo": "MALTRATO", "registros": 48}, {"periodo": "2024-11", "tipo": "PATOLOGIA GINECOBSTETRICA", "registros": 288}, {"periodo": "2024-11", "tipo": "QUEMADURAS", "registros": 14}, {"periodo": "2024-11", "tipo": "SANGRADO VAGINAL", "registros": 16}, {"periodo": "2024-11", "tipo": "SIN DATO", "registros": 28}, {"periodo": "2024-11", "tipo": "SINTOMAS GASTROINTESTINALES", "registros": 374}, {"periodo": "2024-11", "tipo": "TRASTORNO MENTAL", "registros": 771}, {"periodo": "2024-11", "tipo": "VIOLENCIA SEXUAL", "registros": 109}, {"periodo": "2024-12", "tipo": "ACCIDENTE CEREBRO VASCULAR", "registros": 355}, {"periodo": "2024-12", "tipo": "ACCIDENTE DE TRANSITO", "registros": 14}, {"periodo": "2024-12", "tipo": "ACOMPAÑAMIENTO A EVENTO", "registros": 149}, {"periodo": "2024-12", "tipo": "AMENAZA DE SUICIDIO", "registros": 163}, {"periodo": "2024-12", "tipo": "CAIDA DE ALTURA", "registros": 371}, {"periodo": "2024-12", "tipo": "CONVULSION", "registros": 1115}, {"periodo": "2024-12", "tipo": "DOLOR TORACICO", "registros": 637}, {"periodo": "2024-12", "tipo": "ELECTROCUCION / RESCATE", "registros": 8}, {"periodo": "2024-12", "tipo": "ENFERMO", "registros": 901}, {"periodo": "2024-12", "tipo": "EVENTO RESPIRATORIO", "registros": 1249}, {"periodo": "2024-12", "tipo": "HERIDOS ACCIDENTALES", "registros": 2904}, {"periodo": "2024-12", "tipo": "INCONSCIENTE O PARO CARDIORRESPIRATORIO", "registros": 1571}, {"periodo": "2024-12", "tipo": "INTENTO DE SUICIDIO", "registros": 646}, {"periodo": "2024-12", "tipo": "INTOXICACION", "registros": 246}, {"periodo": "2024-12", "tipo": "MALTRATO", "registros": 29}, {"periodo": "2024-12", "tipo": "PATOLOGIA GINECOBSTETRICA", "registros": 249}, {"periodo": "2024-12", "tipo": "QUEMADURAS", "registros": 27}, {"periodo": "2024-12", "tipo": "SANGRADO VAGINAL", "registros": 11}, {"periodo": "2024-12", "tipo": "SINTOMAS GASTROINTESTINALES", "registros": 375}, {"periodo": "2024-12", "tipo": "TRASTORNO MENTAL", "registros": 861}, {"periodo": "2024-12", "tipo": "VIOLENCIA SEXUAL", "registros": 60}, {"periodo": "2025-01", "tipo": "ACCIDENTE CEREBRO VASCULAR", "registros": 283}, {"periodo": "2025-01", "tipo": "ACOMPAÑAMIENTO A EVENTO", "registros": 87}, {"periodo": "2025-01", "tipo": "AMENAZA DE SUICIDIO", "registros": 150}, {"periodo": "2025-01", "tipo": "CAIDA DE ALTURA", "registros": 253}, {"periodo": "2025-01", "tipo": "CONVULSION", "registros": 901}, {"periodo": "2025-01", "tipo": "DOLOR TORACICO", "registros": 553}, {"periodo": "2025-01", "tipo": "ELECTROCUCION / RESCATE", "registros": 6}, {"periodo": "2025-01", "tipo": "ENFERMO", "registros": 1016}, {"periodo": "2025-01", "tipo": "EVENTO RESPIRATORIO", "registros": 1047}, {"periodo": "2025-01", "tipo": "HERIDOS ACCIDENTALES", "registros": 2561}, {"periodo": "2025-01", "tipo": "INCONSCIENTE O PARO CARDIORRESPIRATORIO", "registros": 1185}, {"periodo": "2025-01", "tipo": "INTENTO DE SUICIDIO", "registros": 508}, {"periodo": "2025-01", "tipo": "INTOXICACION", "registros": 147}, {"periodo": "2025-01", "tipo": "MALTRATO", "registros": 32}, {"periodo": "2025-01", "tipo": "PATOLOGIA GINECOBSTETRICA", "registros": 224}, {"periodo": "2025-01", "tipo": "QUEMADURAS", "registros": 14}, {"periodo": "2025-01", "tipo": "RIÑA", "registros": 17}, {"periodo": "2025-01", "tipo": "SANGRADO VAGINAL", "registros": 16}, {"periodo": "2025-01", "tipo": "SINTOMAS GASTROINTESTINALES", "registros": 367}, {"periodo": "2025-01", "tipo": "TRASTORNO MENTAL", "registros": 833}, {"periodo": "2025-01", "tipo": "VIOLENCIA SEXUAL", "registros": 43}, {"periodo": "2025-02", "tipo": "ACCIDENTE CEREBRO VASCULAR", "registros": 307}, {"periodo": "2025-02", "tipo": "ACOMPAÑAMIENTO A EVENTO", "registros": 94}, {"periodo": "2025-02", "tipo": "AMENAZA DE SUICIDIO", "registros": 193}, {"periodo": "2025-02", "tipo": "APOYO CRUE", "registros": 5}, {"periodo": "2025-02", "tipo": "CAIDA DE ALTURA", "registros": 256}, {"periodo": "2025-02", "tipo": "CONVULSION", "registros": 980}, {"periodo": "2025-02", "tipo": "DOLOR TORACICO", "registros": 542}, {"periodo": "2025-02", "tipo": "ELECTROCUCION / RESCATE", "registros": 7}, {"periodo": "2025-02", "tipo": "ENFERMO", "registros": 1091}, {"periodo": "2025-02", "tipo": "EVENTO RESPIRATORIO", "registros": 1036}, {"periodo": "2025-02", "tipo": "HERIDOS ACCIDENTALES", "registros": 2444}, {"periodo": "2025-02", "tipo": "INCONSCIENTE O PARO CARDIORRESPIRATORIO", "registros": 1216}, {"periodo": "2025-02", "tipo": "INTENTO DE SUICIDIO", "registros": 537}, {"periodo": "2025-02", "tipo": "INTOXICACION", "registros": 169}, {"periodo": "2025-02", "tipo": "MALTRATO", "registros": 66}, {"periodo": "2025-02", "tipo": "PATOLOGIA GINECOBSTETRICA", "registros": 222}, {"periodo": "2025-02", "tipo": "QUEMADURAS", "registros": 18}, {"periodo": "2025-02", "tipo": "SANGRADO VAGINAL", "registros": 21}, {"periodo": "2025-02", "tipo": "SINTOMAS GASTROINTESTINALES", "registros": 466}, {"periodo": "2025-02", "tipo": "TRASTORNO MENTAL", "registros": 711}, {"periodo": "2025-02", "tipo": "VIOLENCIA SEXUAL", "registros": 115}, {"periodo": "2025-03", "tipo": "ACCIDENTE CEREBRO VASCULAR", "registros": 358}, {"periodo": "2025-03", "tipo": "ACOMPAÑAMIENTO A EVENTO", "registros": 145}, {"periodo": "2025-03", "tipo": "AMENAZA DE SUICIDIO", "registros": 250}, {"periodo": "2025-03", "tipo": "APOYO CRUE", "registros": 8}, {"periodo": "2025-03", "tipo": "CAIDA DE ALTURA", "registros": 311}, {"periodo": "2025-03", "tipo": "CONVULSION", "registros": 1054}, {"periodo": "2025-03", "tipo": "DOLOR TORACICO", "registros": 561}, {"periodo": "2025-03", "tipo": "ENFERMO", "registros": 1153}, {"periodo": "2025-03", "tipo": "EVENTO RESPIRATORIO", "registros": 1325}, {"periodo": "2025-03", "tipo": "HERIDOS ACCIDENTALES", "registros": 2588}, {"periodo": "2025-03", "tipo": "INCONSCIENTE O PARO CARDIORRESPIRATORIO", "registros": 1367}, {"periodo": "2025-03", "tipo": "INTENTO DE SUICIDIO", "registros": 597}, {"periodo": "2025-03", "tipo": "INTOXICACION", "registros": 209}, {"periodo": "2025-03", "tipo": "MALTRATO", "registros": 86}, {"periodo": "2025-03", "tipo": "PATOLOGIA GINECOBSTETRICA", "registros": 247}, {"periodo": "2025-03", "tipo": "QUEMADURAS", "registros": 23}, {"periodo": "2025-03", "tipo": "SANGRADO VAGINAL", "registros": 17}, {"periodo": "2025-03", "tipo": "SINTOMAS GASTROINTESTINALES", "registros": 367}, {"periodo": "2025-03", "tipo": "TRASTORNO MENTAL", "registros": 793}, {"periodo": "2025-03", "tipo": "VIOLENCIA SEXUAL", "registros": 158}, {"periodo": "2025-04", "tipo": "ACCIDENTE CEREBRO VASCULAR", "registros": 301}, {"periodo": "2025-04", "tipo": "ACOMPAÑAMIENTO A EVENTO", "registros": 178}, {"periodo": "2025-04", "tipo": "AMENAZA DE SUICIDIO", "registros": 196}, {"periodo": "2025-04", "tipo": "CAIDA DE ALTURA", "registros": 277}, {"periodo": "2025-04", "tipo": "CONVULSION", "registros": 952}, {"periodo": "2025-04", "tipo": "DOLOR TORACICO", "registros": 520}, {"periodo": "2025-04", "tipo": "ELECTROCUCION / RESCATE", "registros": 15}, {"periodo": "2025-04", "tipo": "ENFERMO", "registros": 966}, {"periodo": "2025-04", "tipo": "EVENTO RESPIRATORIO", "registros": 1189}, {"periodo": "2025-04", "tipo": "HERIDOS ACCIDENTALES", "registros": 2517}, {"periodo": "2025-04", "tipo": "INCONSCIENTE O PARO CARDIORRESPIRATORIO", "registros": 1212}, {"periodo": "2025-04", "tipo": "INTENTO DE SUICIDIO", "registros": 591}, {"periodo": "2025-04", "tipo": "INTOXICACION", "registros": 140}, {"periodo": "2025-04", "tipo": "MALTRATO", "registros": 90}, {"periodo": "2025-04", "tipo": "PATOLOGIA GINECOBSTETRICA", "registros": 232}, {"periodo": "2025-04", "tipo": "QUEMADURAS", "registros": 16}, {"periodo": "2025-04", "tipo": "SANGRADO VAGINAL", "registros": 18}, {"periodo": "2025-04", "tipo": "SINTOMAS GASTROINTESTINALES", "registros": 338}, {"periodo": "2025-04", "tipo": "TRASTORNO MENTAL", "registros": 846}, {"periodo": "2025-04", "tipo": "VIOLENCIA SEXUAL", "registros": 114}, {"periodo": "2025-05", "tipo": "ACCIDENTE CEREBRO VASCULAR", "registros": 282}, {"periodo": "2025-05", "tipo": "ACOMPAÑAMIENTO A EVENTO", "registros": 142}, {"periodo": "2025-05", "tipo": "AMENAZA DE SUICIDIO", "registros": 244}, {"periodo": "2025-05", "tipo": "CAIDA DE ALTURA", "registros": 257}, {"periodo": "2025-05", "tipo": "CONVULSION", "registros": 933}, {"periodo": "2025-05", "tipo": "DOLOR TORACICO", "registros": 483}, {"periodo": "2025-05", "tipo": "ELECTROCUCION / RESCATE", "registros": 7}, {"periodo": "2025-05", "tipo": "ENFERMO", "registros": 908}, {"periodo": "2025-05", "tipo": "EVENTO RESPIRATORIO", "registros": 1183}, {"periodo": "2025-05", "tipo": "HERIDOS ACCIDENTALES", "registros": 2793}, {"periodo": "2025-05", "tipo": "INCONSCIENTE O PARO CARDIORRESPIRATORIO", "registros": 1097}, {"periodo": "2025-05", "tipo": "INTENTO DE SUICIDIO", "registros": 597}, {"periodo": "2025-05", "tipo": "INTOXICACION", "registros": 142}, {"periodo": "2025-05", "tipo": "MALTRATO", "registros": 84}, {"periodo": "2025-05", "tipo": "PATOLOGIA GINECOBSTETRICA", "registros": 204}, {"periodo": "2025-05", "tipo": "QUEMADURAS", "registros": 11}, {"periodo": "2025-05", "tipo": "SANGRADO VAGINAL", "registros": 14}, {"periodo": "2025-05", "tipo": "SINTOMAS GASTROINTESTINALES", "registros": 291}, {"periodo": "2025-05", "tipo": "TRASTORNO MENTAL", "registros": 880}, {"periodo": "2025-05", "tipo": "VIOLENCIA SEXUAL", "registros": 147}, {"periodo": "2025-06", "tipo": "ACCIDENTE CEREBRO VASCULAR", "registros": 308}, {"periodo": "2025-06", "tipo": "ACOMPAÑAMIENTO A EVENTO", "registros": 154}, {"periodo": "2025-06", "tipo": "AMENAZA DE SUICIDIO", "registros": 219}, {"periodo": "2025-06", "tipo": "APOYO CRUE", "registros": 16}, {"periodo": "2025-06", "tipo": "CAIDA DE ALTURA", "registros": 249}, {"periodo": "2025-06", "tipo": "CONVULSION", "registros": 888}, {"periodo": "2025-06", "tipo": "DOLOR TORACICO", "registros": 511}, {"periodo": "2025-06", "tipo": "ELECTROCUCION / RESCATE", "registros": 9}, {"periodo": "2025-06", "tipo": "ENFERMO", "registros": 969}, {"periodo": "2025-06", "tipo": "EVENTO RESPIRATORIO", "registros": 1102}, {"periodo": "2025-06", "tipo": "HERIDOS ACCIDENTALES", "registros": 2205}, {"periodo": "2025-06", "tipo": "INCONSCIENTE O PARO CARDIORRESPIRATORIO", "registros": 1080}, {"periodo": "2025-06", "tipo": "INTENTO DE SUICIDIO", "registros": 488}, {"periodo": "2025-06", "tipo": "INTOXICACION", "registros": 163}, {"periodo": "2025-06", "tipo": "MALTRATO", "registros": 61}, {"periodo": "2025-06", "tipo": "PATOLOGIA GINECOBSTETRICA", "registros": 192}, {"periodo": "2025-06", "tipo": "QUEMADURAS", "registros": 9}, {"periodo": "2025-06", "tipo": "SANGRADO VAGINAL", "registros": 19}, {"periodo": "2025-06", "tipo": "SINTOMAS GASTROINTESTINALES", "registros": 252}, {"periodo": "2025-06", "tipo": "TRASTORNO MENTAL", "registros": 783}, {"periodo": "2025-06", "tipo": "VIOLENCIA SEXUAL", "registros": 90}, {"periodo": "2025-07", "tipo": "ACCIDENTE CEREBRO VASCULAR", "registros": 345}, {"periodo": "2025-07", "tipo": "ACOMPAÑAMIENTO A EVENTO", "registros": 135}, {"periodo": "2025-07", "tipo": "AMENAZA DE SUICIDIO", "registros": 218}, {"periodo": "2025-07", "tipo": "APOYO CRUE", "registros": 12}, {"periodo": "2025-07", "tipo": "CAIDA DE ALTURA", "registros": 234}, {"periodo": "2025-07", "tipo": "CONVULSION", "registros": 827}, {"periodo": "2025-07", "tipo": "DOLOR TORACICO", "registros": 515}, {"periodo": "2025-07", "tipo": "ELECTROCUCION / RESCATE", "registros": 8}, {"periodo": "2025-07", "tipo": "ENFERMO", "registros": 1034}, {"periodo": "2025-07", "tipo": "EVENTO RESPIRATORIO", "registros": 1008}, {"periodo": "2025-07", "tipo": "HERIDOS ACCIDENTALES", "registros": 2344}, {"periodo": "2025-07", "tipo": "INCONSCIENTE O PARO CARDIORRESPIRATORIO", "registros": 992}, {"periodo": "2025-07", "tipo": "INTENTO DE SUICIDIO", "registros": 516}, {"periodo": "2025-07", "tipo": "INTOXICACION", "registros": 124}, {"periodo": "2025-07", "tipo": "MALTRATO", "registros": 46}, {"periodo": "2025-07", "tipo": "PATOLOGIA GINECOBSTETRICA", "registros": 214}, {"periodo": "2025-07", "tipo": "QUEMADURAS", "registros": 9}, {"periodo": "2025-07", "tipo": "SANGRADO VAGINAL", "registros": 14}, {"periodo": "2025-07", "tipo": "SINTOMAS GASTROINTESTINALES", "registros": 325}, {"periodo": "2025-07", "tipo": "TRASTORNO MENTAL", "registros": 845}, {"periodo": "2025-07", "tipo": "VIOLENCIA SEXUAL", "registros": 101}, {"periodo": "2025-08", "tipo": "ACCIDENTE CEREBRO VASCULAR", "registros": 285}, {"periodo": "2025-08", "tipo": "ACOMPAÑAMIENTO A EVENTO", "registros": 170}, {"periodo": "2025-08", "tipo": "AMENAZA DE SUICIDIO", "registros": 259}, {"periodo": "2025-08", "tipo": "APOYO CRUE", "registros": 7}, {"periodo": "2025-08", "tipo": "CAIDA DE ALTURA", "registros": 263}, {"periodo": "2025-08", "tipo": "CONVULSION", "registros": 873}, {"periodo": "2025-08", "tipo": "DOLOR TORACICO", "registros": 452}, {"periodo": "2025-08", "tipo": "ELECTROCUCION / RESCATE", "registros": 6}, {"periodo": "2025-08", "tipo": "ENFERMO", "registros": 1141}, {"periodo": "2025-08", "tipo": "EVENTO RESPIRATORIO", "registros": 1105}, {"periodo": "2025-08", "tipo": "HERIDOS ACCIDENTALES", "registros": 2523}, {"periodo": "2025-08", "tipo": "INCONSCIENTE O PARO CARDIORRESPIRATORIO", "registros": 1045}, {"periodo": "2025-08", "tipo": "INTENTO DE SUICIDIO", "registros": 608}, {"periodo": "2025-08", "tipo": "INTOXICACION", "registros": 148}, {"periodo": "2025-08", "tipo": "MALTRATO", "registros": 54}, {"periodo": "2025-08", "tipo": "PATOLOGIA GINECOBSTETRICA", "registros": 209}, {"periodo": "2025-08", "tipo": "QUEMADURAS", "registros": 14}, {"periodo": "2025-08", "tipo": "SANGRADO VAGINAL", "registros": 17}, {"periodo": "2025-08", "tipo": "SINTOMAS GASTROINTESTINALES", "registros": 322}, {"periodo": "2025-08", "tipo": "TRASTORNO MENTAL", "registros": 990}, {"periodo": "2025-08", "tipo": "VIOLENCIA SEXUAL", "registros": 106}, {"periodo": "2025-09", "tipo": "ACCIDENTE CEREBRO VASCULAR", "registros": 334}, {"periodo": "2025-09", "tipo": "ACOMPAÑAMIENTO A EVENTO", "registros": 180}, {"periodo": "2025-09", "tipo": "AMENAZA DE SUICIDIO", "registros": 356}, {"periodo": "2025-09", "tipo": "CAIDA DE ALTURA", "registros": 275}, {"periodo": "2025-09", "tipo": "CONVULSION", "registros": 968}, {"periodo": "2025-09", "tipo": "DOLOR TORACICO", "registros": 552}, {"periodo": "2025-09", "tipo": "ELECTROCUCION / RESCATE", "registros": 11}, {"periodo": "2025-09", "tipo": "ENFERMO", "registros": 1100}, {"periodo": "2025-09", "tipo": "EVENTO RESPIRATORIO", "registros": 1113}, {"periodo": "2025-09", "tipo": "HERIDOS ACCIDENTALES", "registros": 2701}, {"periodo": "2025-09", "tipo": "INCONSCIENTE O PARO CARDIORRESPIRATORIO", "registros": 1126}, {"periodo": "2025-09", "tipo": "INTENTO DE SUICIDIO", "registros": 711}, {"periodo": "2025-09", "tipo": "INTOXICACION", "registros": 172}, {"periodo": "2025-09", "tipo": "MALTRATO", "registros": 70}, {"periodo": "2025-09", "tipo": "PATOLOGIA GINECOBSTETRICA", "registros": 228}, {"periodo": "2025-09", "tipo": "QUEMADURAS", "registros": 38}, {"periodo": "2025-09", "tipo": "SANGRADO VAGINAL", "registros": 9}, {"periodo": "2025-09", "tipo": "SINTOMAS GASTROINTESTINALES", "registros": 356}, {"periodo": "2025-09", "tipo": "TRASTORNO MENTAL", "registros": 1011}, {"periodo": "2025-09", "tipo": "VIOLENCIA SEXUAL", "registros": 124}, {"periodo": "2025-10", "tipo": "ACCIDENTE CEREBRO VASCULAR", "registros": 354}, {"periodo": "2025-10", "tipo": "ACOMPAÑAMIENTO A EVENTO", "registros": 129}, {"periodo": "2025-10", "tipo": "AMENAZA DE SUICIDIO", "registros": 282}, {"periodo": "2025-10", "tipo": "APOYO CRUE", "registros": 20}, {"periodo": "2025-10", "tipo": "CAIDA DE ALTURA", "registros": 295}, {"periodo": "2025-10", "tipo": "CONVULSION", "registros": 979}, {"periodo": "2025-10", "tipo": "DOLOR TORACICO", "registros": 535}, {"periodo": "2025-10", "tipo": "ENFERMO", "registros": 1067}, {"periodo": "2025-10", "tipo": "EVENTO RESPIRATORIO", "registros": 1120}, {"periodo": "2025-10", "tipo": "HERIDOS ACCIDENTALES", "registros": 2577}, {"periodo": "2025-10", "tipo": "INCONSCIENTE O PARO CARDIORRESPIRATORIO", "registros": 1144}, {"periodo": "2025-10", "tipo": "INTENTO DE SUICIDIO", "registros": 705}, {"periodo": "2025-10", "tipo": "INTOXICACION", "registros": 160}, {"periodo": "2025-10", "tipo": "MALTRATO", "registros": 52}, {"periodo": "2025-10", "tipo": "PATOLOGIA GINECOBSTETRICA", "registros": 212}, {"periodo": "2025-10", "tipo": "QUEMADURAS", "registros": 16}, {"periodo": "2025-10", "tipo": "SANGRADO VAGINAL", "registros": 14}, {"periodo": "2025-10", "tipo": "SINTOMAS GASTROINTESTINALES", "registros": 292}, {"periodo": "2025-10", "tipo": "TRASTORNO MENTAL", "registros": 956}, {"periodo": "2025-10", "tipo": "VIOLENCIA SEXUAL", "registros": 93}, {"periodo": "2025-11", "tipo": "ACCIDENTE CEREBRO VASCULAR", "registros": 338}, {"periodo": "2025-11", "tipo": "ACOMPAÑAMIENTO A EVENTO", "registros": 91}, {"periodo": "2025-11", "tipo": "AMENAZA DE SUICIDIO", "registros": 245}, {"periodo": "2025-11", "tipo": "APOYO CRUE", "registros": 12}, {"periodo": "2025-11", "tipo": "CAIDA DE ALTURA", "registros": 316}, {"periodo": "2025-11", "tipo": "CONVULSION", "registros": 875}, {"periodo": "2025-11", "tipo": "DOLOR TORACICO", "registros": 575}, {"periodo": "2025-11", "tipo": "ELECTROCUCION / RESCATE", "registros": 18}, {"periodo": "2025-11", "tipo": "ENFERMO", "registros": 887}, {"periodo": "2025-11", "tipo": "EVENTO RESPIRATORIO", "registros": 1167}, {"periodo": "2025-11", "tipo": "HERIDOS ACCIDENTALES", "registros": 2903}, {"periodo": "2025-11", "tipo": "INCONSCIENTE O PARO CARDIORRESPIRATORIO", "registros": 1085}, {"periodo": "2025-11", "tipo": "INTENTO DE SUICIDIO", "registros": 675}, {"periodo": "2025-11", "tipo": "INTOXICACION", "registros": 143}, {"periodo": "2025-11", "tipo": "MALTRATO", "registros": 50}, {"periodo": "2025-11", "tipo": "PATOLOGIA GINECOBSTETRICA", "registros": 205}, {"periodo": "2025-11", "tipo": "QUEMADURAS", "registros": 20}, {"periodo": "2025-11", "tipo": "SANGRADO VAGINAL", "registros": 14}, {"periodo": "2025-11", "tipo": "SINTOMAS GASTROINTESTINALES", "registros": 286}, {"periodo": "2025-11", "tipo": "TRASTORNO MENTAL", "registros": 956}, {"periodo": "2025-11", "tipo": "VIOLENCIA SEXUAL", "registros": 84}, {"periodo": "2025-12", "tipo": "ACCIDENTE CEREBRO VASCULAR", "registros": 344}, {"periodo": "2025-12", "tipo": "ACOMPAÑAMIENTO A EVENTO", "registros": 78}, {"periodo": "2025-12", "tipo": "AMENAZA DE SUICIDIO", "registros": 152}, {"periodo": "2025-12", "tipo": "APOYO CRUE", "registros": 9}, {"periodo": "2025-12", "tipo": "CAIDA DE ALTURA", "registros": 284}, {"periodo": "2025-12", "tipo": "CONVULSION", "registros": 817}, {"periodo": "2025-12", "tipo": "DOLOR TORACICO", "registros": 493}, {"periodo": "2025-12", "tipo": "ELECTROCUCION / RESCATE", "registros": 11}, {"periodo": "2025-12", "tipo": "ENFERMO", "registros": 836}, {"periodo": "2025-12", "tipo": "EVENTO RESPIRATORIO", "registros": 1157}, {"periodo": "2025-12", "tipo": "HERIDOS ACCIDENTALES", "registros": 2821}, {"periodo": "2025-12", "tipo": "INCONSCIENTE O PARO CARDIORRESPIRATORIO", "registros": 1000}, {"periodo": "2025-12", "tipo": "INTENTO DE SUICIDIO", "registros": 565}, {"periodo": "2025-12", "tipo": "INTOXICACION", "registros": 122}, {"periodo": "2025-12", "tipo": "MALTRATO", "registros": 26}, {"periodo": "2025-12", "tipo": "PATOLOGIA GINECOBSTETRICA", "registros": 221}, {"periodo": "2025-12", "tipo": "QUEMADURAS", "registros": 22}, {"periodo": "2025-12", "tipo": "SANGRADO VAGINAL", "registros": 8}, {"periodo": "2025-12", "tipo": "SINTOMAS GASTROINTESTINALES", "registros": 326}, {"periodo": "2025-12", "tipo": "TRASTORNO MENTAL", "registros": 1051}, {"periodo": "2025-12", "tipo": "VIOLENCIA SEXUAL", "registros": 54}, {"periodo": "2026-01", "tipo": "ACCIDENTE CEREBRO VASCULAR", "registros": 254}, {"periodo": "2026-01", "tipo": "ACOMPAÑAMIENTO A EVENTO", "registros": 102}, {"periodo": "2026-01", "tipo": "AMENAZA DE SUICIDIO", "registros": 145}, {"periodo": "2026-01", "tipo": "APOYO CRUE", "registros": 8}, {"periodo": "2026-01", "tipo": "CAIDA DE ALTURA", "registros": 312}, {"periodo": "2026-01", "tipo": "CONVULSION", "registros": 750}, {"periodo": "2026-01", "tipo": "DOLOR TORACICO", "registros": 446}, {"periodo": "2026-01", "tipo": "ELECTROCUCION / RESCATE", "registros": 9}, {"periodo": "2026-01", "tipo": "ENFERMO", "registros": 814}, {"periodo": "2026-01", "tipo": "EVENTO RESPIRATORIO", "registros": 1009}, {"periodo": "2026-01", "tipo": "HERIDOS ACCIDENTALES", "registros": 2488}, {"periodo": "2026-01", "tipo": "INCONSCIENTE O PARO CARDIORRESPIRATORIO", "registros": 792}, {"periodo": "2026-01", "tipo": "INTENTO DE SUICIDIO", "registros": 585}, {"periodo": "2026-01", "tipo": "INTOXICACION", "registros": 107}, {"periodo": "2026-01", "tipo": "MALTRATO", "registros": 30}, {"periodo": "2026-01", "tipo": "PATOLOGIA GINECOBSTETRICA", "registros": 226}, {"periodo": "2026-01", "tipo": "QUEMADURAS", "registros": 11}, {"periodo": "2026-01", "tipo": "SANGRADO VAGINAL", "registros": 9}, {"periodo": "2026-01", "tipo": "SINTOMAS GASTROINTESTINALES", "registros": 319}, {"periodo": "2026-01", "tipo": "TRASTORNO MENTAL", "registros": 998}, {"periodo": "2026-01", "tipo": "VIOLENCIA SEXUAL", "registros": 37}, {"periodo": "2026-02", "tipo": "ACCIDENTE CEREBRO VASCULAR", "registros": 243}, {"periodo": "2026-02", "tipo": "ACOMPAÑAMIENTO A EVENTO", "registros": 99}, {"periodo": "2026-02", "tipo": "AMENAZA DE SUICIDIO", "registros": 204}, {"periodo": "2026-02", "tipo": "APOYO CRUE", "registros": 13}, {"periodo": "2026-02", "tipo": "CAIDA DE ALTURA", "registros": 245}, {"periodo": "2026-02", "tipo": "CONVULSION", "registros": 696}, {"periodo": "2026-02", "tipo": "DOLOR TORACICO", "registros": 349}, {"periodo": "2026-02", "tipo": "ENFERMO", "registros": 699}, {"periodo": "2026-02", "tipo": "EVENTO RESPIRATORIO", "registros": 911}, {"periodo": "2026-02", "tipo": "HERIDOS ACCIDENTALES", "registros": 2514}, {"periodo": "2026-02", "tipo": "INCONSCIENTE O PARO CARDIORRESPIRATORIO", "registros": 717}, {"periodo": "2026-02", "tipo": "INTENTO DE SUICIDIO", "registros": 572}, {"periodo": "2026-02", "tipo": "INTOXICACION", "registros": 187}, {"periodo": "2026-02", "tipo": "MALTRATO", "registros": 49}, {"periodo": "2026-02", "tipo": "PATOLOGIA GINECOBSTETRICA", "registros": 208}, {"periodo": "2026-02", "tipo": "SANGRADO VAGINAL", "registros": 10}, {"periodo": "2026-02", "tipo": "SINTOMAS GASTROINTESTINALES", "registros": 251}, {"periodo": "2026-02", "tipo": "TRASTORNO MENTAL", "registros": 888}, {"periodo": "2026-02", "tipo": "VIOLENCIA SEXUAL", "registros": 101}, {"periodo": "2026-03", "tipo": "ACCIDENTE CEREBRO VASCULAR", "registros": 267}, {"periodo": "2026-03", "tipo": "ACOMPAÑAMIENTO A EVENTO", "registros": 109}, {"periodo": "2026-03", "tipo": "AMENAZA DE SUICIDIO", "registros": 261}, {"periodo": "2026-03", "tipo": "APOYO CRUE", "registros": 5}, {"periodo": "2026-03", "tipo": "CAIDA DE ALTURA", "registros": 240}, {"periodo": "2026-03", "tipo": "CONVULSION", "registros": 733}, {"periodo": "2026-03", "tipo": "DOLOR TORACICO", "registros": 380}, {"periodo": "2026-03", "tipo": "ENFERMO", "registros": 805}, {"periodo": "2026-03", "tipo": "EVENTO RESPIRATORIO", "registros": 949}, {"periodo": "2026-03", "tipo": "HERIDOS ACCIDENTALES", "registros": 2748}, {"periodo": "2026-03", "tipo": "INCONSCIENTE O PARO CARDIORRESPIRATORIO", "registros": 793}, {"periodo": "2026-03", "tipo": "INTENTO DE SUICIDIO", "registros": 716}, {"periodo": "2026-03", "tipo": "INTOXICACION", "registros": 185}, {"periodo": "2026-03", "tipo": "MALTRATO", "registros": 55}, {"periodo": "2026-03", "tipo": "PATOLOGIA GINECOBSTETRICA", "registros": 208}, {"periodo": "2026-03", "tipo": "QUEMADURAS", "registros": 8}, {"periodo": "2026-03", "tipo": "SANGRADO VAGINAL", "registros": 13}, {"periodo": "2026-03", "tipo": "SINTOMAS GASTROINTESTINALES", "registros": 246}, {"periodo": "2026-03", "tipo": "TRASTORNO MENTAL", "registros": 997}, {"periodo": "2026-03", "tipo": "VIOLENCIA SEXUAL", "registros": 137}, {"periodo": "2026-04", "tipo": "ACCIDENTE CEREBRO VASCULAR", "registros": 225}, {"periodo": "2026-04", "tipo": "ACOMPAÑAMIENTO A EVENTO", "registros": 137}, {"periodo": "2026-04", "tipo": "AMENAZA DE SUICIDIO", "registros": 259}, {"periodo": "2026-04", "tipo": "APOYO CRUE", "registros": 5}, {"periodo": "2026-04", "tipo": "CAIDA DE ALTURA", "registros": 246}, {"periodo": "2026-04", "tipo": "CONVULSION", "registros": 701}, {"periodo": "2026-04", "tipo": "DOLOR TORACICO", "registros": 380}, {"periodo": "2026-04", "tipo": "ELECTROCUCION / RESCATE", "registros": 8}, {"periodo": "2026-04", "tipo": "ENFERMO", "registros": 771}, {"periodo": "2026-04", "tipo": "EVENTO RESPIRATORIO", "registros": 921}, {"periodo": "2026-04", "tipo": "HERIDOS ACCIDENTALES", "registros": 2573}, {"periodo": "2026-04", "tipo": "INCONSCIENTE O PARO CARDIORRESPIRATORIO", "registros": 683}, {"periodo": "2026-04", "tipo": "INTENTO DE SUICIDIO", "registros": 683}, {"periodo": "2026-04", "tipo": "INTOXICACION", "registros": 111}, {"periodo": "2026-04", "tipo": "MALTRATO", "registros": 44}, {"periodo": "2026-04", "tipo": "PATOLOGIA GINECOBSTETRICA", "registros": 200}, {"periodo": "2026-04", "tipo": "QUEMADURAS", "registros": 12}, {"periodo": "2026-04", "tipo": "SANGRADO VAGINAL", "registros": 6}, {"periodo": "2026-04", "tipo": "SINTOMAS GASTROINTESTINALES", "registros": 253}, {"periodo": "2026-04", "tipo": "TRASTORNO MENTAL", "registros": 962}, {"periodo": "2026-04", "tipo": "VIOLENCIA SEXUAL", "registros": 128}, {"periodo": "2026-05", "tipo": "ACCIDENTE CEREBRO VASCULAR", "registros": 270}, {"periodo": "2026-05", "tipo": "ACOMPAÑAMIENTO A EVENTO", "registros": 115}, {"periodo": "2026-05", "tipo": "AMENAZA DE SUICIDIO", "registros": 263}, {"periodo": "2026-05", "tipo": "APOYO CRUE", "registros": 6}, {"periodo": "2026-05", "tipo": "CAIDA DE ALTURA", "registros": 244}, {"periodo": "2026-05", "tipo": "CONVULSION", "registros": 706}, {"periodo": "2026-05", "tipo": "DOLOR TORACICO", "registros": 335}, {"periodo": "2026-05", "tipo": "ELECTROCUCION / RESCATE", "registros": 13}, {"periodo": "2026-05", "tipo": "ENFERMO", "registros": 844}, {"periodo": "2026-05", "tipo": "EVENTO RESPIRATORIO", "registros": 1032}, {"periodo": "2026-05", "tipo": "HERIDOS ACCIDENTALES", "registros": 2255}, {"periodo": "2026-05", "tipo": "INCONSCIENTE O PARO CARDIORRESPIRATORIO", "registros": 765}, {"periodo": "2026-05", "tipo": "INTENTO DE SUICIDIO", "registros": 729}, {"periodo": "2026-05", "tipo": "INTOXICACION", "registros": 150}, {"periodo": "2026-05", "tipo": "MALTRATO", "registros": 40}, {"periodo": "2026-05", "tipo": "PATOLOGIA GINECOBSTETRICA", "registros": 194}, {"periodo": "2026-05", "tipo": "QUEMADURAS", "registros": 8}, {"periodo": "2026-05", "tipo": "SANGRADO VAGINAL", "registros": 12}, {"periodo": "2026-05", "tipo": "SINTOMAS GASTROINTESTINALES", "registros": 241}, {"periodo": "2026-05", "tipo": "TRASTORNO MENTAL", "registros": 946}, {"periodo": "2026-05", "tipo": "VIOLENCIA SEXUAL", "registros": 112}, {"periodo": "2026-06", "tipo": "ACCIDENTE CEREBRO VASCULAR", "registros": 273}, {"periodo": "2026-06", "tipo": "ACOMPAÑAMIENTO A EVENTO", "registros": 129}, {"periodo": "2026-06", "tipo": "AMENAZA DE SUICIDIO", "registros": 228}, {"periodo": "2026-06", "tipo": "APOYO CRUE", "registros": 7}, {"periodo": "2026-06", "tipo": "CAIDA DE ALTURA", "registros": 203}, {"periodo": "2026-06", "tipo": "CONVULSION", "registros": 770}, {"periodo": "2026-06", "tipo": "DOLOR TORACICO", "registros": 355}, {"periodo": "2026-06", "tipo": "ENFERMO", "registros": 896}, {"periodo": "2026-06", "tipo": "EVENTO RESPIRATORIO", "registros": 1009}, {"periodo": "2026-06", "tipo": "HERIDOS ACCIDENTALES", "registros": 2139}, {"periodo": "2026-06", "tipo": "INCONSCIENTE O PARO CARDIORRESPIRATORIO", "registros": 735}, {"periodo": "2026-06", "tipo": "INTENTO DE SUICIDIO", "registros": 711}, {"periodo": "2026-06", "tipo": "INTOXICACION", "registros": 140}, {"periodo": "2026-06", "tipo": "MALTRATO", "registros": 25}, {"periodo": "2026-06", "tipo": "PATOLOGIA GINECOBSTETRICA", "registros": 162}, {"periodo": "2026-06", "tipo": "QUEMADURAS", "registros": 7}, {"periodo": "2026-06", "tipo": "SANGRADO VAGINAL", "registros": 11}, {"periodo": "2026-06", "tipo": "SINTOMAS GASTROINTESTINALES", "registros": 286}, {"periodo": "2026-06", "tipo": "TRASTORNO MENTAL", "registros": 1041}, {"periodo": "2026-06", "tipo": "VIOLENCIA SEXUAL", "registros": 82}, {"periodo": "2026-07", "tipo": "ACCIDENTE CEREBRO VASCULAR", "registros": 249}, {"periodo": "2026-07", "tipo": "ACOMPAÑAMIENTO A EVENTO", "registros": 124}, {"periodo": "2026-07", "tipo": "AMENAZA DE SUICIDIO", "registros": 241}, {"periodo": "2026-07", "tipo": "CAIDA DE ALTURA", "registros": 221}, {"periodo": "2026-07", "tipo": "CONVULSION", "registros": 713}, {"periodo": "2026-07", "tipo": "DOLOR TORACICO", "registros": 324}, {"periodo": "2026-07", "tipo": "ENFERMO", "registros": 855}, {"periodo": "2026-07", "tipo": "EVENTO RESPIRATORIO", "registros": 961}, {"periodo": "2026-07", "tipo": "HERIDOS ACCIDENTALES", "registros": 2097}, {"periodo": "2026-07", "tipo": "INCONSCIENTE O PARO CARDIORRESPIRATORIO", "registros": 677}, {"periodo": "2026-07", "tipo": "INTENTO DE SUICIDIO", "registros": 734}, {"periodo": "2026-07", "tipo": "INTOXICACION", "registros": 107}, {"periodo": "2026-07", "tipo": "MALTRATO", "registros": 35}, {"periodo": "2026-07", "tipo": "PATOLOGIA GINECOBSTETRICA", "registros": 197}, {"periodo": "2026-07", "tipo": "QUEMADURAS", "registros": 10}, {"periodo": "2026-07", "tipo": "SANGRADO VAGINAL", "registros": 13}, {"periodo": "2026-07", "tipo": "SINTOMAS GASTROINTESTINALES", "registros": 266}, {"periodo": "2026-07", "tipo": "TRASTORNO MENTAL", "registros": 1058}, {"periodo": "2026-07", "tipo": "VIOLENCIA SEXUAL", "registros": 78}, {"periodo": "2026-08", "tipo": "ACCIDENTE CEREBRO VASCULAR", "registros": 278}, {"periodo": "2026-08", "tipo": "ACOMPAÑAMIENTO A EVENTO", "registros": 114}, {"periodo": "2026-08", "tipo": "AMENAZA DE SUICIDIO", "registros": 226}, {"periodo": "2026-08", "tipo": "APOYO CRUE", "registros": 5}, {"periodo": "2026-08", "tipo": "CAIDA DE ALTURA", "registros": 225}, {"periodo": "2026-08", "tipo": "CONVULSION", "registros": 722}, {"periodo": "2026-08", "tipo": "DOLOR TORACICO", "registros": 326}, {"periodo": "2026-08", "tipo": "ELECTROCUCION / RESCATE", "registros": 6}, {"periodo": "2026-08", "tipo": "ENFERMO", "registros": 841}, {"periodo": "2026-08", "tipo": "EVENTO RESPIRATORIO", "registros": 877}, {"periodo": "2026-08", "tipo": "HERIDOS ACCIDENTALES", "registros": 2419}, {"periodo": "2026-08", "tipo": "INCONSCIENTE O PARO CARDIORRESPIRATORIO", "registros": 622}, {"periodo": "2026-08", "tipo": "INTENTO DE SUICIDIO", "registros": 725}, {"periodo": "2026-08", "tipo": "INTOXICACION", "registros": 102}, {"periodo": "2026-08", "tipo": "MALTRATO", "registros": 71}, {"periodo": "2026-08", "tipo": "PATOLOGIA GINECOBSTETRICA", "registros": 200}, {"periodo": "2026-08", "tipo": "QUEMADURAS", "registros": 18}, {"periodo": "2026-08", "tipo": "SANGRADO VAGINAL", "registros": 9}, {"periodo": "2026-08", "tipo": "SINTOMAS GASTROINTESTINALES", "registros": 257}, {"periodo": "2026-08", "tipo": "TRASTORNO MENTAL", "registros": 1050}, {"periodo": "2026-08", "tipo": "VIOLENCIA SEXUAL", "registros": 103}, {"periodo": "2026-09", "tipo": "ACCIDENTE CEREBRO VASCULAR", "registros": 281}, {"periodo": "2026-09", "tipo": "ACOMPAÑAMIENTO A EVENTO", "registros": 97}, {"periodo": "2026-09", "tipo": "AMENAZA DE SUICIDIO", "registros": 227}, {"periodo": "2026-09", "tipo": "CAIDA DE ALTURA", "registros": 207}, {"periodo": "2026-09", "tipo": "CONVULSION", "registros": 628}, {"periodo": "2026-09", "tipo": "DOLOR TORACICO", "registros": 342}, {"periodo": "2026-09", "tipo": "ENFERMO", "registros": 865}, {"periodo": "2026-09", "tipo": "EVENTO RESPIRATORIO", "registros": 930}, {"periodo": "2026-09", "tipo": "HERIDOS ACCIDENTALES", "registros": 2298}, {"periodo": "2026-09", "tipo": "INCONSCIENTE O PARO CARDIORRESPIRATORIO", "registros": 611}, {"periodo": "2026-09", "tipo": "INTENTO DE SUICIDIO", "registros": 849}, {"periodo": "2026-09", "tipo": "INTOXICACION", "registros": 107}, {"periodo": "2026-09", "tipo": "MALTRATO", "registros": 55}, {"periodo": "2026-09", "tipo": "PATOLOGIA GINECOBSTETRICA", "registros": 215}, {"periodo": "2026-09", "tipo": "QUEMADURAS", "registros": 19}, {"periodo": "2026-09", "tipo": "SANGRADO VAGINAL", "registros": 12}, {"periodo": "2026-09", "tipo": "SINTOMAS GASTROINTESTINALES", "registros": 267}, {"periodo": "2026-09", "tipo": "TRASTORNO MENTAL", "registros": 1129}, {"periodo": "2026-09", "tipo": "VIOLENCIA SEXUAL", "registros": 115}], "franjas": [{"periodo": "2024-11", "franja": "MADRUGADA", "registros": 1541}, {"periodo": "2024-11", "franja": "MAÑANA", "registros": 3818}, {"periodo": "2024-11", "franja": "TARDE", "registros": 3672}, {"periodo": "2024-11", "franja": "NOCHE", "registros": 2079}, {"periodo": "2024-12", "franja": "MADRUGADA", "registros": 1705}, {"periodo": "2024-12", "franja": "MAÑANA", "registros": 3826}, {"periodo": "2024-12", "franja": "TARDE", "registros": 3877}, {"periodo": "2024-12", "franja": "NOCHE", "registros": 2535}, {"periodo": "2025-01", "franja": "MADRUGADA", "registros": 1222}, {"periodo": "2025-01", "franja": "MAÑANA", "registros": 3714}, {"periodo": "2025-01", "franja": "TARDE", "registros": 3385}, {"periodo": "2025-01", "franja": "NOCHE", "registros": 1924}, {"periodo": "2025-02", "franja": "MADRUGADA", "registros": 1284}, {"periodo": "2025-02", "franja": "MAÑANA", "registros": 3746}, {"periodo": "2025-02", "franja": "TARDE", "registros": 3494}, {"periodo": "2025-02", "franja": "NOCHE", "registros": 1973}, {"periodo": "2025-03", "franja": "MADRUGADA", "registros": 1421}, {"periodo": "2025-03", "franja": "MAÑANA", "registros": 4372}, {"periodo": "2025-03", "franja": "TARDE", "registros": 3668}, {"periodo": "2025-03", "franja": "NOCHE", "registros": 2163}, {"periodo": "2025-04", "franja": "MADRUGADA", "registros": 1365}, {"periodo": "2025-04", "franja": "MAÑANA", "registros": 4026}, {"periodo": "2025-04", "franja": "TARDE", "registros": 3353}, {"periodo": "2025-04", "franja": "NOCHE", "registros": 1966}, {"periodo": "2025-05", "franja": "MADRUGADA", "registros": 1351}, {"periodo": "2025-05", "franja": "MAÑANA", "registros": 4087}, {"periodo": "2025-05", "franja": "TARDE", "registros": 3384}, {"periodo": "2025-05", "franja": "NOCHE", "registros": 1881}, {"periodo": "2025-06", "franja": "MADRUGADA", "registros": 1349}, {"periodo": "2025-06", "franja": "MAÑANA", "registros": 3516}, {"periodo": "2025-06", "franja": "TARDE", "registros": 3063}, {"periodo": "2025-06", "franja": "NOCHE", "registros": 1839}, {"periodo": "2025-07", "franja": "MADRUGADA", "registros": 1238}, {"periodo": "2025-07", "franja": "MAÑANA", "registros": 3677}, {"periodo": "2025-07", "franja": "TARDE", "registros": 3182}, {"periodo": "2025-07", "franja": "NOCHE", "registros": 1769}, {"periodo": "2025-08", "franja": "MADRUGADA", "registros": 1405}, {"periodo": "2025-08", "franja": "MAÑANA", "registros": 3685}, {"periodo": "2025-08", "franja": "TARDE", "registros": 3199}, {"periodo": "2025-08", "franja": "NOCHE", "registros": 2308}, {"periodo": "2025-09", "franja": "MADRUGADA", "registros": 1597}, {"periodo": "2025-09", "franja": "MAÑANA", "registros": 4008}, {"periodo": "2025-09", "franja": "TARDE", "registros": 3312}, {"periodo": "2025-09", "franja": "NOCHE", "registros": 2522}, {"periodo": "2025-10", "franja": "MADRUGADA", "registros": 1347}, {"periodo": "2025-10", "franja": "MAÑANA", "registros": 3700}, {"periodo": "2025-10", "franja": "TARDE", "registros": 3356}, {"periodo": "2025-10", "franja": "NOCHE", "registros": 2603}, {"periodo": "2025-11", "franja": "MADRUGADA", "registros": 1532}, {"periodo": "2025-11", "franja": "MAÑANA", "registros": 3651}, {"periodo": "2025-11", "franja": "TARDE", "registros": 3119}, {"periodo": "2025-11", "franja": "NOCHE", "registros": 2644}, {"periodo": "2025-12", "franja": "MADRUGADA", "registros": 1441}, {"periodo": "2025-12", "franja": "MAÑANA", "registros": 3443}, {"periodo": "2025-12", "franja": "TARDE", "registros": 3063}, {"periodo": "2025-12", "franja": "NOCHE", "registros": 2452}, {"periodo": "2026-01", "franja": "MADRUGADA", "registros": 1202}, {"periodo": "2026-01", "franja": "MAÑANA", "registros": 3171}, {"periodo": "2026-01", "franja": "TARDE", "registros": 2682}, {"periodo": "2026-01", "franja": "NOCHE", "registros": 2397}, {"periodo": "2026-02", "franja": "MADRUGADA", "registros": 1208}, {"periodo": "2026-02", "franja": "MAÑANA", "registros": 3097}, {"periodo": "2026-02", "franja": "TARDE", "registros": 2511}, {"periodo": "2026-02", "franja": "NOCHE", "registros": 2146}, {"periodo": "2026-03", "franja": "MADRUGADA", "registros": 1261}, {"periodo": "2026-03", "franja": "MAÑANA", "registros": 3653}, {"periodo": "2026-03", "franja": "TARDE", "registros": 2778}, {"periodo": "2026-03", "franja": "NOCHE", "registros": 2167}, {"periodo": "2026-04", "franja": "MADRUGADA", "registros": 1205}, {"periodo": "2026-04", "franja": "MAÑANA", "registros": 3117}, {"periodo": "2026-04", "franja": "TARDE", "registros": 2715}, {"periodo": "2026-04", "franja": "NOCHE", "registros": 2273}, {"periodo": "2026-05", "franja": "MADRUGADA", "registros": 1310}, {"periodo": "2026-05", "franja": "MAÑANA", "registros": 3285}, {"periodo": "2026-05", "franja": "TARDE", "registros": 2450}, {"periodo": "2026-05", "franja": "NOCHE", "registros": 2235}, {"periodo": "2026-06", "franja": "MADRUGADA", "registros": 1252}, {"periodo": "2026-06", "franja": "MAÑANA", "registros": 3092}, {"periodo": "2026-06", "franja": "TARDE", "registros": 2533}, {"periodo": "2026-06", "franja": "NOCHE", "registros": 2334}, {"periodo": "2026-07", "franja": "MADRUGADA", "registros": 1274}, {"periodo": "2026-07", "franja": "MAÑANA", "registros": 2967}, {"periodo": "2026-07", "franja": "TARDE", "registros": 2469}, {"periodo": "2026-07", "franja": "NOCHE", "registros": 2257}, {"periodo": "2026-08", "franja": "MADRUGADA", "registros": 1189}, {"periodo": "2026-08", "franja": "MAÑANA", "registros": 3093}, {"periodo": "2026-08", "franja": "TARDE", "registros": 2579}, {"periodo": "2026-08", "franja": "NOCHE", "registros": 2342}, {"periodo": "2026-09", "franja": "MADRUGADA", "registros": 1250}, {"periodo": "2026-09", "franja": "MAÑANA", "registros": 3211}, {"periodo": "2026-09", "franja": "TARDE", "registros": 2481}, {"periodo": "2026-09", "franja": "NOCHE", "registros": 2319}]};
+
+const campos = {
+    localidades:"localidad",
+    incidentes:"tipo",
+    franjas:"franja"
+};
+
+const periodos = [...new Set(
+    datos.franjas.map(d=>d.periodo)
+)].sort();
+
+const el = id => document.getElementById(id);
+
+const formato = n =>
+    n.toLocaleString("es-CO",{
+        maximumFractionDigits:1
+    });
+
+const colores = [
+    "#167d91","#2563eb","#0f766e",
+    "#64748b","#0891b2","#6366f1",
+    "#94a3b8","#334155"
+];
+
+function opciones(id, valores, todas=false) {
+    const select = el(id);
+    select.replaceChildren();
+
+    if(todas) {
+        select.add(new Option("TODAS","TODAS"));
+    }
+
+    valores.forEach(v=>{
+        select.add(new Option(v,v));
+    });
+}
+
+function abrir(panel) {
+    document.querySelectorAll(".panel")
+        .forEach(p=>p.classList.remove("active"));
+
+    document.querySelectorAll(".tabs button")
+        .forEach(b=>b.classList.remove("active"));
+
+    el(panel).classList.add("active");
+
+    el(panel==="general"
+        ?"btnGeneral":"btnInteractiva")
+        .classList.add("active");
+
+    if(panel==="interactiva") actualizar();
+}
+
+function agrupar(filas,campo) {
+    const resultado = new Map();
+
+    filas.forEach(d=>{
+        resultado.set(
+            d[campo],
+            (resultado.get(d[campo])||0)+d.registros
+        );
+    });
+
+    return resultado;
+}
+
+function cargarCategorias() {
+    const dim = el("dimension").value;
+
+    const valores = [...new Set(
+        datos[dim].map(d=>d[campos[dim]])
+    )].sort();
+
+    opciones("categoria",valores,true);
+}
+
+function grafico(id,trazas,titulo,extra={}) {
+
+    Plotly.react(id,trazas,{
+        title:{text:titulo,font:{size:16}},
+        font:{family:"Arial",color:"#183047"},
+        paper_bgcolor:"white",
+        plot_bgcolor:"white",
+        margin:{l:65,r:25,t:60,b:65},
+        height:360,
+        ...extra
+    },{
+        responsive:true,
+        displaylogo:false
+    });
+}
+
+function actualizar() {
+
+    const inicio = el("inicio").value;
+    const fin = el("fin").value;
+    const dim = el("dimension").value;
+    const campo = campos[dim];
+    const categoria = el("categoria").value;
+
+    if(inicio>fin) {
+        el("mensaje").textContent =
+            "El periodo inicial debe ser anterior o igual al final.";
+        return;
+    }
+
+    const seleccion = periodos.filter(
+        p=>p>=inicio && p<=fin
+    );
+
+    const base = datos[dim].filter(
+        d=>d.periodo>=inicio && d.periodo<=fin
+    );
+
+    const filas = base.filter(
+        d=>categoria==="TODAS" || d[campo]===categoria
+    );
+
+    const total = filas.reduce(
+        (a,d)=>a+d.registros,0
+    );
+
+    const totalBase = base.reduce(
+        (a,d)=>a+d.registros,0
+    );
+
+    const mensual = agrupar(filas,"periodo");
+
+    const ranking = [...agrupar(filas,campo)]
+        .sort((a,b)=>b[1]-a[1]);
+
+    const top = ranking.slice(0,10).reverse();
+
+    el("total").textContent = formato(total);
+    el("meses").textContent = seleccion.length;
+    el("promedio").textContent =
+        formato(total/seleccion.length);
+    el("categorias").textContent = ranking.length;
+
+    el("mensaje").textContent =
+        "Periodo: "+inicio+" a "+fin+
+        " | Categoría: "+categoria;
+
+    grafico("mensual",[{
+        x:seleccion,
+        y:seleccion.map(p=>mensual.get(p)??null),
+        type:"scatter",
+        mode:"lines+markers",
+        line:{color:"#167d91",width:3}
+    }],"Evolución mensual de registros publicados");
+
+    grafico("ranking",[{
+        x:top.map(d=>d[1]),
+        y:top.map(d=>d[0]),
+        type:"bar",
+        orientation:"h",
+        marker:{color:"#167d91"}
+    }],"Ranking de categorías",{
+        margin:{l:190,r:25,t:60,b:45},
+        yaxis:{automargin:true}
+    });
+
+    const principales = ranking.slice(0,6);
+    const otros = ranking.slice(6)
+        .reduce((a,d)=>a+d[1],0);
+
+    if(otros>0) principales.push(["OTROS",otros]);
+
+    grafico("participacion",[{
+        labels:principales.map(d=>d[0]),
+        values:principales.map(d=>d[1]),
+        type:"pie",
+        hole:0.55,
+        marker:{colors:colores},
+        textinfo:"percent"
+    }],"Composición de registros",{
+        showlegend:false
+    });
+
+    const referencia = agrupar(base,"periodo");
+
+    grafico("comparativo",[
+        {
+            x:seleccion,
+            y:seleccion.map(
+                p=>referencia.get(p)??null
+            ),
+            type:"bar",
+            name:"Total dimensión",
+            marker:{color:"#cbd5e1"}
+        },
+        {
+            x:seleccion,
+            y:seleccion.map(
+                p=>mensual.get(p)??null
+            ),
+            type:"bar",
+            name:"Selección",
+            marker:{color:"#167d91"}
+        }
+    ],"Selección frente al total publicado",{
+        barmode:"group",
+        legend:{orientation:"h"}
+    });
+
+    if(categoria!=="TODAS" && totalBase>0) {
+        el("mensaje").textContent +=
+            " | Participación: "+
+            formato(total/totalBase*100)+" %";
+    }
+}
+
+function restablecer() {
+    el("inicio").value = periodos[0];
+    el("fin").value = periodos[periodos.length-1];
+    el("dimension").value = "localidades";
+    cargarCategorias();
+    actualizar();
+}
+
+opciones("inicio",periodos);
+opciones("fin",periodos);
+
+el("fin").value = periodos[periodos.length-1];
+
+cargarCategorias();
+
+el("dimension").addEventListener("change",()=>{
+    cargarCategorias();
+    actualizar();
+});
+
+["inicio","fin","categoria"].forEach(id=>{
+    el(id).addEventListener("change",actualizar);
+});
+
+</script>
+
+</body>
+</html>
