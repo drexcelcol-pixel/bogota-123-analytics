@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -5,87 +6,44 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bogotá 123 Analytics</title>
 
-<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
-
 <style>
 * {box-sizing:border-box}
 body {
     margin:0;
-    background:#f1f5f9;
     font-family:Arial,sans-serif;
+    background:#f1f5f9;
     color:#183047;
 }
 header {
     background:#102c43;
     color:white;
-    padding:25px 5%;
+    padding:24px 5%;
 }
-header h1 {margin:0;font-size:28px}
-header p {color:#b9d5e5;margin-bottom:0}
-main {max-width:1500px;margin:auto;padding:24px}
-.panel,.grafico,.kpi {
-    background:white;
-    border:1px solid #dce5ed;
-    border-radius:10px;
-    padding:18px;
-}
-.filtros {
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
-    gap:14px;
-    align-items:end;
-}
-label {
-    display:block;
-    font-size:12px;
-    font-weight:bold;
-    margin-bottom:7px;
-}
-input,select,button {
-    width:100%;
-    padding:10px;
-    border:1px solid #cbd5e1;
-    border-radius:6px;
-    background:white;
-}
-button {
+h1 {margin:0 0 10px}
+header p {color:#c5dce8}
+main {padding:20px}
+nav {display:flex;gap:12px;flex-wrap:wrap}
+a {
     background:#167d91;
     color:white;
-    cursor:pointer;
-    border:0;
-    font-weight:bold;
+    padding:12px 20px;
+    border-radius:6px;
+    text-decoration:none;
 }
-button:hover {background:#105c70}
-.kpis {
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
-    gap:14px;
-    margin:20px 0;
+iframe {
+    width:100%;
+    height:1150px;
+    border:1px solid #dce5ed;
+    border-radius:10px;
+    background:white;
+    margin-top:20px;
 }
-.kpi span {font-size:13px;color:#64748b}
-.kpi strong {
-    display:block;
-    font-size:30px;
-    margin-top:10px;
-}
-.graficos {
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:16px;
-}
-.grafico {height:365px;min-width:0}
 footer {
+    padding:24px;
     background:#102c43;
-    color:#cbd5e1;
-    padding:24px 5%;
+    color:white;
     font-size:13px;
     line-height:1.6;
-}
-#estado {font-size:13px;color:#64748b}
-@media(max-width:800px) {
-    .graficos {grid-template-columns:1fr}
-    main {padding:12px}
 }
 </style>
 </head>
@@ -100,285 +58,42 @@ footer {
 
 <main>
 
-<section class="panel">
-<h2>Exploración de datos</h2>
-<div class="filtros">
+<nav>
+<a href="Dashboard_Emergencias123.html" target="_blank">
+Abrir dashboard completo
+</a>
 
-<div>
-<label>Fecha inicial</label>
-<input type="date" id="inicio" value="2024-11-01"
-min="2024-11-01" max="2026-09-30">
-</div>
+<a href="https://github.com/drexcelcol-pixel/bogota-123-analytics"
+target="_blank">
+Repositorio y documentación
+</a>
+</nav>
 
-<div>
-<label>Fecha final</label>
-<input type="date" id="fin" value="2026-09-30"
-min="2024-11-01" max="2026-09-30">
-</div>
+<p>
+Análisis de 234.357 registros procesados mediante PySpark
+y arquitectura Medallion, entre noviembre de 2024
+y septiembre de 2026.
+</p>
 
-<div>
-<label>Localidad</label>
-<select id="localidad"><option>TODAS</option></select>
-</div>
+<iframe
+title="Dashboard de emergencias"
+src="Dashboard_Emergencias123.html">
+</iframe>
 
-<div>
-<label>Tipo de incidente</label>
-<select id="tipo"><option>TODOS</option></select>
-</div>
-
-<div><button onclick="actualizar()">Aplicar filtros</button></div>
-<div><button onclick="restaurar()">Restablecer</button></div>
-
-</div>
-<p id="estado">Cargando datos procesados por PySpark...</p>
-</section>
-
-<section class="kpis">
-<div class="kpi"><span>Registros</span><strong id="total">—</strong></div>
-<div class="kpi"><span>Promedio diario</span><strong id="promedio">—</strong></div>
-<div class="kpi"><span>Hora pico</span><strong id="pico">—</strong></div>
-<div class="kpi"><span>Días seleccionados</span><strong id="dias">—</strong></div>
-</section>
-
-<section class="graficos">
-<div class="grafico" id="mensual"></div>
-<div class="grafico" id="diario"></div>
-<div class="grafico" id="calor"></div>
-<div class="grafico" id="horario"></div>
-<div class="grafico" id="territorial"></div>
-<div class="grafico" id="franjas"></div>
-</section>
-
-<section class="panel" style="margin-top:20px">
-<h2>Arquitectura de procesamiento</h2>
-<p>API Datos Abiertos Bogotá → Raw → Bronze → Silver → Gold → Dashboard.</p>
-<p>El procesamiento utiliza PySpark, almacenamiento Parquet,
-particionamiento, Broadcast Join y persistencia selectiva.</p>
-<p>La interfaz web consulta una exportación de la capa Gold.
-Los filtros se ejecutan en el navegador.</p>
-</section>
+<p>
+La versión pública presenta resultados agregados.
+Los filtros globales conectados a PySpark están
+disponibles en el notebook del proyecto.
+</p>
 
 </main>
 
 <footer>
-Proyecto académico independiente · Daniel Alfredo Rubio Pedraza<br>
-Fuente: Datos Abiertos Bogotá — Línea 123.<br>
-Periodo analizado: noviembre de 2024 a septiembre de 2026.<br>
-Los registros corresponden a datos asociados al inicio del
-desplazamiento de móviles, no necesariamente a incidentes únicos.
-No constituye un servicio oficial de emergencias.
+Daniel Alfredo Rubio Pedraza<br>
+Maestría en Analítica Aplicada — 2026<br>
+Fuente: Datos Abiertos Bogotá, Línea 123.<br>
+Proyecto académico independiente, no oficial.
 </footer>
 
-<script>
-
-let datos = [];
-
-const el = id => document.getElementById(id);
-const formato = n => n.toLocaleString('es-CO');
-const diasSemana = ['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
-const horas = Array.from({length:24},(_,i)=>i);
-const nombresFranjas = ['Madrugada','Mañana','Tarde','Noche'];
-const sumar = (obj,k,v) => obj[k]=(obj[k]||0)+v;
-
-function layout(titulo) {
-    return {
-        title:{text:titulo,font:{size:15}},
-        font:{family:'Arial',color:'#183047',size:11},
-        margin:{t:55,b:60,l:60,r:20},
-        paper_bgcolor:'white',
-        plot_bgcolor:'white',
-        autosize:true
-    };
-}
-
-function dibujar(id,trazas,config) {
-    Plotly.react(id,trazas,config,{
-        responsive:true,
-        displaylogo:false
-    });
-}
-
-Papa.parse('data/emergencias.csv',{
-    download:true,
-    header:true,
-    skipEmptyLines:true,
-    dynamicTyping:true,
-
-    complete:function(resultado) {
-
-        datos=resultado.data.map(r=>({
-            ...r,
-            dia:(new Date(r.fecha+'T00:00:00Z').getUTCDay()+6)%7
-        }));
-
-        for(const campo of ['localidad','tipo']) {
-            const opciones=[...new Set(datos.map(r=>r[campo]))].sort();
-            opciones.forEach(v=>el(campo).add(new Option(v,v)));
-        }
-
-        actualizar();
-    },
-
-    error:function(error) {
-        el('estado').textContent='Error de carga: '+error.message;
-    }
-});
-
-function actualizar() {
-
-    const inicio=el('inicio').value;
-    const fin=el('fin').value;
-    const localidad=el('localidad').value;
-    const tipo=el('tipo').value;
-
-    if(!inicio || !fin || inicio>fin ||
-       inicio<'2024-11-01' || fin>'2026-09-30') {
-        el('estado').textContent='Seleccione un periodo válido.';
-        return;
-    }
-
-    let mensual={},diario={},territorio={},tipos={},franjas={};
-    let horario=Array(24).fill(0);
-    let calor=Array.from({length:7},()=>Array(24).fill(0));
-    let ocurrencias=Array(7).fill(0);
-    let total=0;
-
-    const fechaInicio=new Date(inicio+'T00:00:00Z');
-    const fechaFin=new Date(fin+'T00:00:00Z');
-
-    let dias=0;
-
-    for(let f=new Date(fechaInicio);f<=fechaFin;
-        f.setUTCDate(f.getUTCDate()+1)) {
-
-        const fecha=f.toISOString().slice(0,10);
-
-        diario[fecha]=0;
-        mensual[fecha.slice(0,7)]=0;
-        ocurrencias[(f.getUTCDay()+6)%7]++;
-        dias++;
-    }
-
-    for(const r of datos) {
-
-        if(r.fecha<inicio || r.fecha>fin) continue;
-        if(localidad!=='TODAS' && r.localidad!==localidad) continue;
-        if(tipo!=='TODOS' && r.tipo!==tipo) continue;
-
-        const n=r.registros;
-
-        total+=n;
-        sumar(mensual,r.fecha.slice(0,7),n);
-        sumar(diario,r.fecha,n);
-        sumar(territorio,r.localidad,n);
-        sumar(tipos,r.tipo,n);
-
-        horario[r.hora]+=n;
-        calor[r.dia][r.hora]+=n;
-
-        const franja=Math.floor(r.hora/6);
-        if(!franjas[r.tipo]) franjas[r.tipo]=[0,0,0,0];
-        franjas[r.tipo][franja]+=n;
-    }
-
-    el('total').textContent=formato(total);
-    el('promedio').textContent=formato(
-        Math.round(total/dias*100)/100
-    );
-    el('dias').textContent=formato(dias);
-
-    el('pico').textContent=total
-        ? String(horario.indexOf(Math.max(...horario))).padStart(2,'0')+':00'
-        : '—';
-
-    el('estado').textContent=total
-        ? 'Consulta completada · Fuente: capa Gold'
-        : 'No existen registros para los filtros seleccionados.';
-
-    dibujar('mensual',[{
-        x:Object.keys(mensual),
-        y:Object.values(mensual),
-        type:'scatter',mode:'lines+markers',
-        line:{color:'#167d91',width:3}
-    }],layout('Evolución mensual'));
-
-    dibujar('diario',[{
-        x:Object.keys(diario),
-        y:Object.values(diario),
-        type:'scatter',mode:'lines',
-        line:{color:'#287d98',width:1.5}
-    }],layout('Evolución diaria'));
-
-    dibujar('calor',[{
-        x:horas,y:diasSemana,
-        z:calor.map((fila,i)=>fila.map(
-            n=>ocurrencias[i]?n/ocurrencias[i]:null
-        )),
-        customdata:calor,
-        type:'heatmap',
-        colorscale:'Blues',
-        hovertemplate:'%{y} · %{x}:00<br>Promedio: %{z:.2f}<br>Registros: %{customdata}<extra></extra>'
-    }],{
-        ...layout('Promedio por día y hora'),
-        yaxis:{autorange:'reversed'}
-    });
-
-    dibujar('horario',[{
-        x:horas,y:horario,type:'bar',
-        marker:{color:'#167d91'}
-    }],layout('Distribución por hora'));
-
-    const top=Object.entries(territorio)
-        .sort((a,b)=>b[1]-a[1]).slice(0,10).reverse();
-
-    dibujar('territorial',[{
-        x:top.map(a=>a[1]),
-        y:top.map(a=>a[0]),
-        type:'bar',orientation:'h',
-        marker:{color:'#287d98'}
-    }],{
-        ...layout('Top 10 categorías geográficas'),
-        margin:{t:55,b:45,l:155,r:20}
-    });
-
-    const principales=Object.entries(tipos)
-        .sort((a,b)=>b[1]-a[1]).slice(0,5).map(a=>a[0]);
-
-    const otros=[0,0,0,0];
-
-    for(const [nombre,valores] of Object.entries(franjas)) {
-        if(!principales.includes(nombre)) {
-            valores.forEach((n,i)=>otros[i]+=n);
-        }
-    }
-
-    const trazas=principales.map(nombre=>({
-        x:nombresFranjas,
-        y:franjas[nombre],
-        name:nombre,type:'bar'
-    }));
-
-    trazas.push({
-        x:nombresFranjas,y:otros,
-        name:'OTROS',type:'bar'
-    });
-
-    dibujar('franjas',trazas,{
-        ...layout('Tipos de incidente por franja'),
-        barmode:'stack',
-        margin:{t:55,b:110,l:60,r:20},
-        legend:{orientation:'h',y:-0.25,font:{size:9}}
-    });
-}
-
-function restaurar() {
-    el('inicio').value='2024-11-01';
-    el('fin').value='2026-09-30';
-    el('localidad').value='TODAS';
-    el('tipo').value='TODOS';
-    actualizar();
-}
-
-</script>
 </body>
 </html>
